@@ -1661,7 +1661,8 @@ function renderMushafPage(p, opts) {
   markPagePlaying();
   if (!opts.silent) $('#readerBody').scrollTop = 0;
   const first = firstAyahOfPage(p);
-  if (first && player.mode === 'idle') {
+  const curPage = MP.ayahPage[state.surah + ':' + state.ayah];
+  if (first && player.mode === 'idle' && curPage !== p) {
     state.surah = first[0]; state.ayah = first[1]; state.selected = first[1];
     savePos(); updatePlayerBar(); markPagePlaying();
   }
