@@ -484,6 +484,7 @@ body.hide-on .mp-ayah:not(.revealed) .mp-text { filter: blur(7px); opacity: .5; 
   </header>
 
   <div id="tabMushaf" class="tab-panel">
+    <p class="muted home-date" id="homeDate"></p>
     <button id="continueBtn" class="continue-card hidden">
       <span class="cc-label">متابعة القراءة</span>
       <span class="cc-value" id="continueValue"></span>
@@ -1136,7 +1137,7 @@ async function loadPrayers(force) {
   const key = `prayer.${c.id}.${todayKey()}`;
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-  if (cached && !force) { prayerState.data = cached; renderPrayers(); return; }
+  if (cached && !force && cached.hijri) { prayerState.data = cached; renderPrayers(); return; }
 
   const d = new Date();
   const dstr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
@@ -1145,7 +1146,9 @@ async function loadPrayers(force) {
     const res = await fetch(url);
     const j = await res.json();
     const t = j.data.timings;
-    const data = { Fajr: t.Fajr, Dhuhr: t.Dhuhr, Asr: t.Asr, Maghrib: t.Maghrib, Isha: t.Isha, Sunrise: t.Sunrise, date: arabicDate(new Date()), method: j.data.meta.method.name };
+    const hj = j.data.date.hijri;
+    const hijri = hj ? `${ar(+hj.day)} ${hj.month.ar} ${ar(+hj.year)} هـ` : '';
+    const data = { Fajr: t.Fajr, Dhuhr: t.Dhuhr, Asr: t.Asr, Maghrib: t.Maghrib, Isha: t.Isha, Sunrise: t.Sunrise, date: arabicDate(new Date()), hijri, method: j.data.meta.method.name };
     prayerState.data = data;
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
     renderPrayers();
@@ -1165,7 +1168,9 @@ function prayerMinutes(t) { const [h, m] = t.split(':').map(Number); return h * 
 function renderPrayers() {
   const d = prayerState.data;
   if (!d) return;
-  $('#prayerDate').textContent = `${cityObj().name} · ${d.date}`;
+  $('#prayerDate').textContent = `${cityObj().name} · ${d.date}${d.hijri ? ' · ' + d.hijri : ''}`;
+  const hd = $('#homeDate');
+  if (hd) hd.textContent = d.hijri ? `${d.date} · ${d.hijri}` : d.date;
   $('#prayerList').innerHTML = PRAYERS.map(([k, name]) => `<li><span>${name}</span><span class="ptime">${ar(d[k].replace(':', ':'))}</span></li>`).join('');
 
   const now = new Date();
@@ -1708,6 +1713,7 @@ async function init() {
 
   renderSurahList();
   renderContinue();
+  loadPrayers(false);
   renderReciters();
   var srcBox = document.querySelector('#home');
   if (srcBox && !document.querySelector('.sources-line')) {
