@@ -490,6 +490,34 @@ body.theme-dark .sabha-btn { border-color: rgba(143,208,174,.25); background: rg
 .sb-count { font-size: 22px; font-weight: 700; color: #0f5132; }
 body.theme-dark .sb-count { color: #8fd0ae; }
 
+
+/* ===== متابعة الصلوات ===== */
+.salah-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.salah-points { font-size: 13px; opacity: .8; }
+.salah-points b { font-size: 17px; color: #0f5132; }
+body.theme-dark .salah-points b { color: #8fd0ae; }
+.salah-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.salah-row {
+  display: flex; align-items: center; gap: 10px; padding: 11px 12px; cursor: pointer;
+  border: 1px solid rgba(0,0,0,.1); border-radius: 12px; background: rgba(0,0,0,.02);
+  -webkit-tap-highlight-color: transparent;
+}
+.salah-row .sl-check {
+  width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(15,81,50,.4);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;
+}
+.salah-row .sl-name { flex: 1; font-size: 15px; }
+.salah-row .sl-time { font-size: 13px; opacity: .65; }
+.salah-row.done { background: rgba(15,81,50,.12); border-color: rgba(15,81,50,.45); }
+.salah-row.done .sl-check { background: #0f5132; border-color: #0f5132; }
+.salah-row.late { border-color: rgba(176,0,32,.35); }
+.salah-row.late .sl-name { color: #b00020; }
+body.theme-dark .salah-row { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
+body.theme-dark .salah-row.done { background: rgba(143,208,174,.16); border-color: rgba(143,208,174,.45); }
+body.theme-dark .salah-row.done .sl-check { background: #8fd0ae; border-color: #8fd0ae; color: #101614; }
+body.theme-dark .salah-row.late .sl-name { color: #ff8a9b; }
+.salah-foot { display: flex; justify-content: space-between; font-size: 13px; opacity: .85; margin-bottom: 6px; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -532,6 +560,19 @@ body.theme-dark .sb-count { color: #8fd0ae; }
       <div id="nextPrayer" class="next-prayer"></div>
       <ul id="prayerList" class="prayer-list"></ul>
       <p class="hint">حسب طريقة الهيئة المصرية العامة للمساحة</p>
+    </div>
+
+    <div class="card salah-card">
+      <div class="salah-head">
+        <h3>متابعة الصلوات</h3>
+        <span class="salah-points"><b id="salahPoints">٠</b> نقطة</span>
+      </div>
+      <ul id="salahList" class="salah-list"></ul>
+      <div class="salah-foot">
+        <span>أيام متصلة <b id="salahStreak">٠</b></span>
+        <span>فايت النهارده <b id="salahMissed">٠</b></span>
+      </div>
+      <p class="hint">دوس على الصلاة لما تصلّيها. ١٠ نقاط لكل صلاة، والسلسلة بتزيد لو صليت الخمس في يوم واحد.</p>
     </div>
   </div>
 
@@ -1223,6 +1264,7 @@ function renderPrayers() {
     <div class="np-left">فاضل ${hh > 0 ? ar(hh) + ' ساعة و' : ''}${ar(mm)} دقيقة</div>`;
 
   $$('#prayerList li').forEach((li, i) => li.classList.toggle('active', i === nextIdx));
+  renderSalah();
   clearInterval(prayerState.timer);
   prayerState.timer = setInterval(renderPrayers, 30000);
 }
@@ -1508,6 +1550,13 @@ function bind() {
     loadPrayers(true);
   });
 
+  // متابعة الصلوات
+  $('#salahList').addEventListener('click', e => {
+    const li = e.target.closest('.salah-row');
+    if (!li) return;
+    toggleSalah(li.dataset.k);
+  });
+
   // الأذكار
   $('#azkarSeg').addEventListener('click', e => {
     const b = e.target.closest('.seg-btn');
@@ -1769,7 +1818,10 @@ function renderSabha() {
   const t = $('#sabhaTotal');
   if (t) t.textContent = ar(total);
   const dt = $('#sabhaDate');
-  if (dt) dt.textContent = (prayerState.data && prayerState.data.date) || arabicDate(new Date());
+  if (dt) {
+    const pd = prayerState.data;
+    dt.textContent = pd ? (pd.date + (pd.hijri ? ' · ' + pd.hijri : '')) : arabicDate(new Date());
+  }
 }
 
 function bumpSabha(k) {
@@ -1778,6 +1830,72 @@ function bumpSabha(k) {
   try { localStorage.setItem(sabhaStore(), JSON.stringify(d)); } catch (e) {}
   renderSabha();
   if (navigator.vibrate) navigator.vibrate(8);
+}
+
+
+/* ================= متابعة الصلوات ================= */
+function salahLog() {
+  try { return JSON.parse(localStorage.getItem('quran.salah') || '{}') || {}; } catch (e) { return {}; }
+}
+function salahSave(l) { try { localStorage.setItem('quran.salah', JSON.stringify(l)); } catch (e) {} }
+function salahToday() { return salahLog()[todayKey()] || {}; }
+
+function toggleSalah(k) {
+  const l = salahLog();
+  const day = l[todayKey()] || {};
+  day[k] = !day[k];
+  l[todayKey()] = day;
+  salahSave(l);
+  renderSalah();
+  if (day[k]) toast('اتسجّلت ✓');
+}
+
+function dayStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function salahStats() {
+  const log = salahLog();
+  let points = 0;
+  Object.keys(log).forEach(day => {
+    const row = log[day] || {};
+    PRAYERS.forEach(p => { if (row[p[0]]) points += 10; });
+  });
+  const full = day => PRAYERS.every(p => log[day] && log[day][p[0]]);
+  let streak = 0;
+  const cur = new Date();
+  if (!full(dayStr(cur))) cur.setDate(cur.getDate() - 1);
+  while (full(dayStr(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const d = prayerState.data;
+  const today = salahToday();
+  let missed = 0;
+  if (d) PRAYERS.forEach(p => { if (prayerMinutes(d[p[0]]) <= mins && !today[p[0]]) missed++; });
+  return { points, streak, missed };
+}
+
+function renderSalah() {
+  const list = $('#salahList');
+  if (!list) return;
+  const d = prayerState.data;
+  const today = salahToday();
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  list.innerHTML = PRAYERS.map(p => {
+    const k = p[0], name = p[1];
+    const done = !!today[k];
+    const passed = d ? prayerMinutes(d[k]) <= mins : false;
+    return `<li class="salah-row${done ? ' done' : ''}${passed && !done ? ' late' : ''}" data-k="${k}">
+      <span class="sl-check">${done ? '✓' : ''}</span>
+      <span class="sl-name">${name}</span>
+      <span class="sl-time">${d ? ar(d[k]) : ''}</span>
+    </li>`;
+  }).join('');
+  const st = salahStats();
+  const p = $('#salahPoints'); if (p) p.textContent = ar(st.points);
+  const s1 = $('#salahStreak'); if (s1) s1.textContent = ar(st.streak);
+  const s2 = $('#salahMissed'); if (s2) s2.textContent = ar(st.missed);
 }
 
 /* ================= البداية ================= */
