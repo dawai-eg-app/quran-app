@@ -416,6 +416,13 @@ body.tajweed-off .ayah-text [class*=" tj-"] { color: inherit !important; }
   border-radius: 999px; font-size: 13px; z-index: 40; text-align: center;
 }
 
+/* شريط مفتاح ألوان التجويد الثابت */
+.legend-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--card); font-size: 11px; }
+.legend-bar.hidden { display: none; }
+.lb-scroll { display: flex; gap: 12px; overflow-x: auto; flex: 1; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+.lb-chip { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); flex: 0 0 auto; }
+.lb-close { border: none; background: transparent; font-size: 18px; line-height: 1; color: var(--muted); padding: 0 6px; cursor: pointer; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -491,6 +498,8 @@ body.tajweed-off .ayah-text [class*=" tj-"] { color: inherit !important; }
       <button class="icon-btn" id="themeBtnReader" aria-label="الوضع الليلي" title="الوضع الليلي">🌙</button>
     </div>
   </header>
+
+  <div id="legendBar" class="legend-bar"></div>
 
   <main id="readerBody" class="reader-body">
     <div id="basmalaLine" class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
@@ -624,7 +633,7 @@ function toast(msg, ms = 2200) {
 const DATA = { quran: null, tafsir: null, reciters: [], azkar: null };
 
 async function loadData() {
-  const res = await fetch('data.json?v=3');
+  const res = await fetch('data.json?v=4');
   if (!res.ok) throw new Error('data');
   const b = await res.json();
   DATA.quran = b.quran;
@@ -639,6 +648,7 @@ const state = {
   font: store.get('font', 30),
   reciterId: store.get('reciter', 'minshawi-murattal'),
   hide: store.get('hide', false),
+  legendBar: store.get('legendBar', true),
   tajweed: store.get('tajweed', true),
   surah: 1,
   ayah: 1,
@@ -1172,6 +1182,22 @@ function renderLegend() {
     `<li><span class="sw tj-${k}"></span><span>${name}</span></li>`).join('');
 }
 
+function renderLegendBar() {
+  const bar = $('#legendBar');
+  if (!bar) return;
+  if (!state.legendBar) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  if (!bar.dataset.ready) {
+    bar.innerHTML = '<div class="lb-scroll">' + Object.entries(RULES).map(([k, name]) =>
+      `<span class="lb-chip"><span class="sw tj-${k}"></span>${name}</span>`).join('') +
+      '</div><button class="lb-close" id="legendBarClose" aria-label="قفل مفتاح الألوان">×</button>';
+    bar.dataset.ready = '1';
+    bar.querySelector('#legendBarClose').addEventListener('click', () => {
+      state.legendBar = false; store.set('legendBar', false); bar.classList.add('hidden');
+    });
+  }
+}
+
 /* ================= التنقل ================= */
 function switchTab(tab) {
   state.tab = tab;
@@ -1437,6 +1463,7 @@ async function init() {
       '</div>');
   }
 
+  renderLegendBar();
   switchTab('mushaf');
 
   // فتح سورة من الرابط #s/2/255
