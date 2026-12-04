@@ -624,14 +624,9 @@ function toast(msg, ms = 2200) {
 const DATA = { quran: null, tafsir: null, reciters: [], azkar: null };
 
 async function loadData() {
-  let txt = '';
-  for (let i = 1; i <= 30; i++) {
-    const r = await fetch('d' + i + '.json');
-    if (!r.ok) break;
-    txt += await r.text();
-  }
-  if (!txt) throw new Error('data');
-  const b = JSON.parse(txt);
+  const res = await fetch('data.json?v=3');
+  if (!res.ok) throw new Error('data');
+  const b = await res.json();
   DATA.quran = b.quran;
   DATA.tafsir = b.tafsir;
   DATA.reciters = b.reciters.reciters;
