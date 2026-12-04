@@ -472,6 +472,24 @@ body.tajweed-off .mushaf-page [class^="tj-"],
 body.tajweed-off .mushaf-page [class*=" tj-"] { color: inherit !important; }
 body.hide-on .mp-ayah:not(.revealed) .mp-text { filter: blur(7px); opacity: .5; }
 
+
+/* ===== السبحة ===== */
+.sabha-total { text-align: center; margin: 6px 0 14px; }
+.sabha-total span { display: block; font-size: 44px; font-weight: 700; color: #0f5132; line-height: 1.2; }
+body.theme-dark .sabha-total span { color: #8fd0ae; }
+.sabha-total small { font-size: 12px; opacity: .65; }
+.sabha-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.sabha-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px;
+  border: 1px solid rgba(15,81,50,.2); border-radius: 14px; background: rgba(15,81,50,.05);
+  color: inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.sabha-btn:active { background: rgba(15,81,50,.16); transform: scale(.98); }
+body.theme-dark .sabha-btn { border-color: rgba(143,208,174,.25); background: rgba(143,208,174,.08); }
+.sb-name { font-size: 16px; font-weight: 600; }
+.sb-count { font-size: 22px; font-weight: 700; color: #0f5132; }
+body.theme-dark .sb-count { color: #8fd0ae; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -517,6 +535,21 @@ body.hide-on .mp-ayah:not(.revealed) .mp-text { filter: blur(7px); opacity: .5; 
     </div>
   </div>
 
+  <div id="tabSabha" class="tab-panel hidden">
+    <div class="card sabha-card">
+      <h3>السبحة</h3>
+      <p class="muted" id="sabhaDate"></p>
+      <div class="sabha-total"><span id="sabhaTotal">٠</span><small>ذكر النهارده</small></div>
+      <div class="sabha-grid">
+        <button class="sabha-btn" data-k="tasbih"><span class="sb-name">سبحان الله</span><span class="sb-count" id="sb-tasbih">٠</span></button>
+        <button class="sabha-btn" data-k="hamd"><span class="sb-name">الحمد لله</span><span class="sb-count" id="sb-hamd">٠</span></button>
+        <button class="sabha-btn" data-k="takbir"><span class="sb-name">الله أكبر</span><span class="sb-count" id="sb-takbir">٠</span></button>
+        <button class="sabha-btn" data-k="tahlil"><span class="sb-name">لا إله إلا الله</span><span class="sb-count" id="sb-tahlil">٠</span></button>
+      </div>
+      <button class="mini" id="sabhaReset">تصفير عدّاد النهارده</button>
+    </div>
+  </div>
+
   <div id="tabAzkar" class="tab-panel hidden">
     <div class="seg" id="azkarSeg">
       <button class="seg-btn active" data-sec="morning">الصباح</button>
@@ -534,6 +567,7 @@ body.hide-on .mp-ayah:not(.revealed) .mp-text { filter: blur(7px); opacity: .5; 
     <button class="nav-btn" data-tab="radio"><span>📻</span>الإذاعة</button>
     <button class="nav-btn" data-tab="prayer"><span>🕌</span>المواقيت</button>
     <button class="nav-btn" data-tab="azkar"><span>📿</span>الأذكار</button>
+    <button class="nav-btn" data-tab="sabha"><span>✦</span>السبحة</button>
   </nav>
 </section>
 
@@ -1281,8 +1315,10 @@ function switchTab(tab) {
   $('#tabRadio').classList.toggle('hidden', tab !== 'radio');
   $('#tabPrayer').classList.toggle('hidden', tab !== 'prayer');
   $('#tabAzkar').classList.toggle('hidden', tab !== 'azkar');
+  $('#tabSabha').classList.toggle('hidden', tab !== 'sabha');
   if (tab === 'prayer') loadPrayers(false);
   if (tab === 'azkar') renderAzkar();
+  if (tab === 'sabha') renderSabha();
 }
 
 function savePos() {
@@ -1492,6 +1528,18 @@ function bind() {
     renderAzkar();
     if (left === 0) toast('تم ✓');
   });
+  // السبحة
+  $('#tabSabha').addEventListener('click', e => {
+    const b = e.target.closest('.sabha-btn');
+    if (!b) return;
+    bumpSabha(b.dataset.k);
+  });
+  $('#sabhaReset').addEventListener('click', () => {
+    try { localStorage.removeItem(sabhaStore()); } catch (e) {}
+    renderSabha();
+    toast('العدّاد رجع من الأول');
+  });
+
   $('#resetAzkar').addEventListener('click', () => {
     saveAzkarProgress(state.azkarSec, {});
     renderAzkar();
@@ -1694,6 +1742,42 @@ function setPageMode(on) {
     requestAnimationFrame(() => { const el = $('#a' + state.ayah); if (el) el.scrollIntoView({ block: 'center' }); });
     markPlaying(state.ayah);
   }
+}
+
+
+/* ================= السبحة ================= */
+const SABHA_KEYS = [['tasbih', 'سبحان الله'], ['hamd', 'الحمد لله'], ['takbir', 'الله أكبر'], ['tahlil', 'لا إله إلا الله']];
+
+function sabhaStore() { return `sabha.${todayKey()}`; }
+
+function sabhaData() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(sabhaStore()) || 'null'); } catch (e) {}
+  if (!d || typeof d !== 'object') d = {};
+  SABHA_KEYS.forEach(k => { d[k[0]] = Math.max(0, +d[k[0]] || 0); });
+  return d;
+}
+
+function renderSabha() {
+  const d = sabhaData();
+  let total = 0;
+  SABHA_KEYS.forEach(k => {
+    total += d[k[0]];
+    const el = $('#sb-' + k[0]);
+    if (el) el.textContent = ar(d[k[0]]);
+  });
+  const t = $('#sabhaTotal');
+  if (t) t.textContent = ar(total);
+  const dt = $('#sabhaDate');
+  if (dt) dt.textContent = (prayerState.data && prayerState.data.date) || arabicDate(new Date());
+}
+
+function bumpSabha(k) {
+  const d = sabhaData();
+  d[k] = (+d[k] || 0) + 1;
+  try { localStorage.setItem(sabhaStore(), JSON.stringify(d)); } catch (e) {}
+  renderSabha();
+  if (navigator.vibrate) navigator.vibrate(8);
 }
 
 /* ================= البداية ================= */
