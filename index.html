@@ -439,8 +439,9 @@ body.tajweed-off .ayah-text [class*=" tj-"] { color: inherit !important; }
 .mushaf-page {
   padding: 10px 12px 26px; direction: rtl;
   font-family: 'AmiriQuran', 'Amiri', serif;
-  font-size: calc(var(--quran-size, 30px) * 0.86);
-  line-height: 2.35;
+  font-size: calc(var(--quran-size, 30px) * 0.78);
+  line-height: 2.5;
+  max-width: 900px; margin: 0 auto;
 }
 .mp-line {
   text-align: justify; text-align-last: justify; margin: 0 0 2px;
@@ -462,8 +463,9 @@ body.theme-dark .mp-head { color: #8fd0ae; border-color: rgba(143,208,174,.35); 
 body.theme-dark .mp-ayah.playing { background: rgba(143,208,174,.16); }
 .mp-ayah.selected { outline: 1px dashed rgba(15,81,50,.35); }
 .mp-num {
-  display: inline-block; font-size: .62em; line-height: 1; padding: 0 2px;
-  color: #0f5132; vertical-align: middle; margin: 0 2px;
+  display: inline-block; font-size: .58em; line-height: 1.7; min-width: 1.9em;
+  text-align: center; padding: 0 1px; margin: 0 3px; vertical-align: middle;
+  color: #0f5132; border: 1px solid rgba(15,81,50,.3); border-radius: 50%;
 }
 body.theme-dark .mp-num { color: #8fd0ae; }
 body.tajweed-off .mushaf-page [class^="tj-"],
