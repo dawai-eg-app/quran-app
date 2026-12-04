@@ -686,10 +686,16 @@ function toast(msg, ms = 2200) {
 /* ================= البيانات ================= */
 const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null };
 
-async function loadData() {
-  const res = await fetch('data.json?v=5');
+async function getJSON(url) {
+  const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error('data');
-  const b = await res.json();
+  return res.json();
+}
+
+async function loadData() {
+  let b = await getJSON('data.json?v=6');
+  // لو النسخة المخزّنة قديمة (من غير بيانات الصفحات) نجيبها من الشبكة مباشرة
+  if (!b || !b.pages) b = await getJSON('data.json?fresh=' + Date.now());
   DATA.quran = b.quran;
   DATA.tafsir = b.tafsir;
   DATA.reciters = b.reciters.reciters;

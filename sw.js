@@ -1,4 +1,4 @@
-const CACHE = 'mushafi-v7';
+const CACHE = 'mushafi-v8';
 const SHELL = [
   './',
   'index.html',
@@ -24,6 +24,19 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   // صوت الآيات والإذاعة والمواقيت: من الشبكة دايمًا
   if (url.hostname !== location.hostname) return;
+  // الصفحة وبيانات المصحف: من الشبكة الأول (علشان أي تحديث يوصل فورًا)، ولو النت قطع نرجع للمخزّن
+  const isData = url.pathname.endsWith('data.json');
+  const isDoc = e.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/');
+  if (isData || isDoc) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('index.html')))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       const copy = res.clone();
