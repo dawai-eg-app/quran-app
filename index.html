@@ -518,6 +518,29 @@ body.theme-dark .salah-row.done .sl-check { background: #8fd0ae; border-color: #
 body.theme-dark .salah-row.late .sl-name { color: #ff8a9b; }
 .salah-foot { display: flex; justify-content: space-between; font-size: 13px; opacity: .85; margin-bottom: 6px; }
 
+
+/* ===== الختمة ===== */
+.khatma-card { margin: 0 14px 14px; }
+.khatma-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.khatma-pct { font-size: 13px; color: #0f5132; font-weight: 700; }
+body.theme-dark .khatma-pct { color: #8fd0ae; }
+.khatma-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.khatma-chips .chip { flex: 1 1 auto; }
+.khatma-today {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(15,81,50,.07); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+}
+body.theme-dark .khatma-today { background: rgba(143,208,174,.1); }
+.kt-label { font-size: 12px; opacity: .7; }
+.kt-value { font-size: 16px; font-weight: 700; }
+.khatma-bar { height: 8px; border-radius: 6px; background: rgba(0,0,0,.08); overflow: hidden; margin-bottom: 8px; }
+body.theme-dark .khatma-bar { background: rgba(255,255,255,.12); }
+#khatmaBarFill { height: 100%; width: 0; background: #0f5132; border-radius: 6px; transition: width .3s; }
+body.theme-dark #khatmaBarFill { background: #8fd0ae; }
+.khatma-stats { display: flex; justify-content: space-between; font-size: 13px; opacity: .85; margin-bottom: 10px; }
+.khatma-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.khatma-actions .mini { flex: 1 1 auto; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -535,6 +558,38 @@ body.theme-dark .salah-row.late .sl-name { color: #ff8a9b; }
       <span class="cc-label">متابعة القراءة</span>
       <span class="cc-value" id="continueValue"></span>
     </button>
+    <div class="card khatma-card" id="khatmaCard">
+      <div class="khatma-head"><h3>الختمة</h3><span id="khatmaPct" class="khatma-pct"></span></div>
+      <div id="khatmaSetup">
+        <p class="muted">في قد إيه عايز تختم المصحف؟</p>
+        <div class="khatma-chips">
+          <button class="chip" data-days="30">شهر</button>
+          <button class="chip" data-days="60">شهرين</button>
+          <button class="chip" data-days="365">سنة</button>
+          <button class="chip" data-days="0">مفتوح</button>
+        </div>
+      </div>
+      <div id="khatmaActive" class="hidden">
+        <div class="khatma-today">
+          <span class="kt-label">النهارده</span>
+          <span id="khatmaToday" class="kt-value">—</span>
+        </div>
+        <div class="khatma-bar"><div id="khatmaBarFill"></div></div>
+        <div class="khatma-stats">
+          <span>وصلت <b id="khatmaPages">٠</b> من ٦٠٤ صفحة</span>
+          <span id="khatmaPctInline"></span>
+        </div>
+        <div class="khatma-actions">
+          <button class="mini" id="khatmaOpenBtn">افتح صفحة النهارده</button>
+          <button class="mini" id="khatmaReadBtn">علّمتها ✓</button>
+          <button class="mini" id="khatmaPlusBtn">+ صفحة</button>
+          <button class="mini" id="khatmaAdjustBtn">أنا متأخر — عيد التقسيم</button>
+          <button class="mini" id="khatmaResetBtn">إلغاء الختمة</button>
+        </div>
+        <p class="hint" id="khatmaHint"></p>
+      </div>
+    </div>
+
     <div class="search"><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
     <ul id="surahList" class="surah-list"></ul>
   </div>
@@ -1550,6 +1605,28 @@ function bind() {
     loadPrayers(true);
   });
 
+  // الختمة
+  $('#khatmaCard').addEventListener('click', e => {
+    const chip = e.target.closest('.khatma-chips .chip');
+    if (chip) { startKhatma(+chip.dataset.days); return; }
+  });
+  $('#khatmaOpenBtn').addEventListener('click', openKhatmaPage);
+  $('#khatmaReadBtn').addEventListener('click', markKhatmaToday);
+  $('#khatmaPlusBtn').addEventListener('click', () => {
+    const k = khatmaGet();
+    if (!k) return;
+    k.read = Math.min(KHATMA_PAGES, k.read + 1);
+    khatmaSave(k);
+    renderKhatma();
+    toast('وصلت ' + ar(k.read) + ' صفحة');
+  });
+  $('#khatmaAdjustBtn').addEventListener('click', adjustKhatma);
+  $('#khatmaResetBtn').addEventListener('click', () => {
+    try { localStorage.removeItem('quran.khatma'); } catch (e) {}
+    renderKhatma();
+    toast('اتلغت الختمة');
+  });
+
   // متابعة الصلوات
   $('#salahList').addEventListener('click', e => {
     const li = e.target.closest('.salah-row');
@@ -1898,6 +1975,127 @@ function renderSalah() {
   const s2 = $('#salahMissed'); if (s2) s2.textContent = ar(st.missed);
 }
 
+
+/* ================= الختمة ================= */
+const KHATMA_PAGES = 604;
+
+function khatmaGet() {
+  try { return JSON.parse(localStorage.getItem('quran.khatma') || 'null'); } catch (e) { return null; }
+}
+function khatmaSave(k) { try { localStorage.setItem('quran.khatma', JSON.stringify(k)); } catch (e) {} }
+
+function daysBetween(a, b) {
+  const d1 = new Date(a + 'T00:00:00'), d2 = new Date(b + 'T00:00:00');
+  return Math.round((d2 - d1) / 86400000);
+}
+
+function khatmaPlan(k) {
+  const today = todayKey();
+  const elapsed = Math.max(0, daysBetween(k.start, today));
+  const open = !k.days;
+  const perDay = k.perDay || (open ? 1 : Math.ceil(KHATMA_PAGES / k.days));
+  const daysLeft = open ? null : Math.max(0, k.days - elapsed);
+  let from, to;
+  if (!open && elapsed >= k.days) {
+    // خلصت المدة ولسه فاضل صفحات: الهدف بقى من اللي وقفت عنده
+    from = k.read + 1;
+    to = k.read + perDay;
+  } else {
+    from = elapsed * perDay + 1;
+    to = (elapsed + 1) * perDay;
+  }
+  from = Math.min(from, KHATMA_PAGES);
+  to = Math.min(to, KHATMA_PAGES);
+  return { elapsed, open, perDay, from, to, daysLeft, done: k.read >= KHATMA_PAGES };
+}
+
+function startKhatma(days) {
+  const perDay = days ? Math.ceil(KHATMA_PAGES / days) : 1;
+  khatmaSave({ start: todayKey(), days: days, perDay: perDay, read: 0 });
+  renderKhatma();
+  toast(days ? `الختمة في ${ar(days)} يوم — ${ar(perDay)} صفحة كل يوم` : 'ختمة مفتوحة — سجّل اللي تقراه');
+}
+
+function renderKhatma() {
+  const card = $('#khatmaCard');
+  if (!card) return;
+  const k = khatmaGet();
+  $('#khatmaSetup').classList.toggle('hidden', !!k);
+  $('#khatmaActive').classList.toggle('hidden', !k);
+  if (!k) { $('#khatmaPct').textContent = ''; return; }
+  const p = khatmaPlan(k);
+  const read = Math.min(k.read, KHATMA_PAGES);
+  const pct = Math.round(read / KHATMA_PAGES * 100);
+  $('#khatmaPct').textContent = ar(pct) + '٪';
+  $('#khatmaPages').textContent = ar(read);
+  $('#khatmaPctInline').textContent = ar(pct) + '٪';
+  $('#khatmaBarFill').style.width = pct + '%';
+  const todayEl = $('#khatmaToday');
+  const hint = $('#khatmaHint');
+  if (p.done) {
+    todayEl.textContent = 'مبروك، ختمت المصحف ✓';
+    hint.textContent = 'تقبّل الله. تقدر تلغي الختمة وتبدأ واحدة جديدة.';
+    $('#khatmaReadBtn').classList.add('hidden');
+    $('#khatmaAdjustBtn').classList.add('hidden');
+    $('#khatmaOpenBtn').classList.add('hidden');
+  } else {
+    $('#khatmaReadBtn').classList.remove('hidden');
+    $('#khatmaAdjustBtn').classList.remove('hidden');
+    $('#khatmaOpenBtn').classList.remove('hidden');
+    const f = Math.max(1, p.from), t = Math.max(f, p.to);
+    todayEl.textContent = p.open ? `صفحة ${ar(Math.min(read + 1, KHATMA_PAGES))}` : `من صفحة ${ar(f)} لـ ${ar(t)}`;
+    if (p.open) hint.textContent = `بتقرا ${ar(p.perDay)} صفحة في اليوم — كل ما تخلّص دوس «علّمتها».`;
+    else if (p.daysLeft === 0 && read < KHATMA_PAGES) hint.textContent = 'خلصت المدة ولسه فيه صفحات — دوس «عيد التقسيم» ونكمّل.';
+    else hint.textContent = `فاضل ${ar(p.daysLeft)} يوم · ${ar(p.perDay)} صفحة في اليوم`;
+  }
+}
+
+function markKhatmaToday() {
+  const k = khatmaGet();
+  if (!k) return;
+  const p = khatmaPlan(k);
+  const target = p.open ? Math.min(KHATMA_PAGES, k.read + 1) : Math.max(k.read, Math.min(KHATMA_PAGES, p.to));
+  k.read = Math.min(KHATMA_PAGES, target);
+  khatmaSave(k);
+  renderKhatma();
+  if (k.read >= KHATMA_PAGES) toast('مبروك! ختمت المصحف');
+  else toast('اتسجّل ✓ وصلت ' + ar(k.read) + ' صفحة');
+}
+
+function adjustKhatma() {
+  const k = khatmaGet();
+  if (!k) return;
+  const p = khatmaPlan(k);
+  const left = Math.max(1, p.daysLeft || 30);
+  const remainingPages = Math.max(1, KHATMA_PAGES - k.read);
+  k.perDay = Math.ceil(remainingPages / left);
+  k.start = todayKey();
+  k.days = left;
+  khatmaSave(k);
+  renderKhatma();
+  toast('اتعاد التقسيم: ' + ar(k.perDay) + ' صفحة كل يوم لمدة ' + ar(left) + ' يوم');
+}
+
+function openKhatmaPage() {
+  const k = khatmaGet();
+  if (!k) return;
+  const p = khatmaPlan(k);
+  const page = Math.min(KHATMA_PAGES, Math.max(1, p.open ? k.read + 1 : p.from));
+  goHome();
+  $('#home').classList.add('hidden');
+  $('#reader').classList.remove('hidden');
+  $('#playerBar').classList.remove('hidden');
+  state.pageMode = true;
+  store.set('pageMode', true);
+  $('#pageModeBtn').textContent = 'آيات';
+  $('#pageNav').classList.remove('hidden');
+  $('#mushafPage').classList.remove('hidden');
+  $('#ayahsWrap').classList.add('hidden');
+  $('#surahNav').classList.add('hidden');
+  $('#basmalaLine').classList.add('hidden');
+  renderMushafPage(page);
+}
+
 /* ================= البداية ================= */
 async function init() {
   applyTheme();
@@ -1933,6 +2131,7 @@ async function init() {
 
   renderLegendBar();
   buildWordIndex();
+  renderKhatma();
   if (state.pageMode) {
     const mb = $('#pageModeBtn');
     if (mb) { mb.textContent = 'آيات'; mb.classList.add('on'); }
