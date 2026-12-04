@@ -625,7 +625,7 @@ const DATA = { quran: null, tafsir: null, reciters: [], azkar: null };
 
 async function loadData() {
   let txt = '';
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= 30; i++) {
     const r = await fetch('d' + i + '.json');
     if (!r.ok) break;
     txt += await r.text();
@@ -983,8 +983,8 @@ function releaseWakeLock() {
 /* ================= الإذاعة ================= */
 const RADIO_SOURCES = [
   { label: 'إذاعة القرآن الكريم من القاهرة', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv', note: 'بث مباشر من القاهرة' },
-  { label: 'بديل: تلاوة مستمرة — عبد الباسط عبد الصمد', url: 'https://backup.qurango.net/radio/abdulbasit_abdulsamad', note: 'بث مستمر من مكتبة mp3quran' },
-  { label: 'بديل: تلاوة مستمرة — محمود خليل الحصري', url: 'https://backup.qurango.net/radio/mahmoud_khalil_alhussary_warsh', note: 'بث مستمر من مكتبة mp3quran' },
+  { label: 'بديل شغّال على https: تلاوة مستمرة (ترتيل)', url: 'https://qurango.net/radio/tarateel', note: 'بث مستمر من qurango' },
+  { label: 'بديل: تلاوة مستمرة — عبد الباسط عبد الصمد', url: 'https://qurango.net/radio/abdulbasit_abdulsamad', note: 'بث مستمر من qurango' },
 ];
 
 const radio = { audio: new Audio(), playing: false, idx: state.radioIdx, tryTimer: null };
@@ -1429,6 +1429,19 @@ async function init() {
   renderSurahList();
   renderContinue();
   renderReciters();
+  var srcBox = document.querySelector('#home');
+  if (srcBox && !document.querySelector('.sources-line')) {
+    srcBox.insertAdjacentHTML('beforeend',
+      '<div class="sources-line" style="margin:18px 14px 28px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.04);font-size:12px;line-height:2;color:#6b6b6b;text-align:right">' +
+      '<b>المصادر:</b> النص القرآني — الرسم العثماني من نسخة تنزيل (Tanzil.net) عبر quran.com وalquran.cloud. ' +
+      'تلوين التجويد — تصنيف quran.com على نفس النص. ' +
+      'التفسير — التفسير الميسر لمجمع الملك فهد لطباعة المصحف الشريف (alquran.cloud). ' +
+      'الأذكار — حصن المسلم (hisnmuslim.com). ' +
+      'المواقيت — Aladhan API بطريقة الهيئة المصرية العامة للمساحة. ' +
+      'الصوت — everyayah.com وmp3quran.net. الإذاعة — بث إذاعة القرآن الكريم من القاهرة.' +
+      '</div>');
+  }
+
   switchTab('mushaf');
 
   // فتح سورة من الرابط #s/2/255
