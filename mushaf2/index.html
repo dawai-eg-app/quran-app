@@ -1057,7 +1057,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="d1901-1796490039";</script>
+<script>window.__BUILD__="d1910-1796490039";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2867,12 +2867,17 @@ init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e));
 
 </script>
 
+<style>
+  html { --diagH: 0px; }
+  body { padding-top: var(--diagH); box-sizing: border-box; }
+  .screen { height: calc(100dvh - var(--diagH)) !important; }
+</style>
 <div id="diagBar" dir="rtl" style="position:fixed;left:0;top:0;right:0;z-index:999999;background:#0b2b1c;color:#eaffea;
   font:bold 11px/1.5 monospace;direction:rtl;text-align:right;padding:4px 6px;white-space:normal;
   border-bottom:2px solid #d4a017"></div>
 <script>
 (function(){
-  var VER = 'd1901';
+  var VER = 'd1910';
   var bar = document.getElementById('diagBar');
   var swState = 'لا';
   try {
@@ -2899,6 +2904,10 @@ init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e));
     }
     var fs = getComputedStyle(document.documentElement).getPropertyValue('--quran-size').trim() || '—';
     var title = (document.getElementById('surahTitle') || {}).textContent || '';
+    var hh = bar.offsetHeight;
+    if (hh && hh + 'px' !== document.documentElement.style.getPropertyValue('--diagH')) {
+      document.documentElement.style.setProperty('--diagH', hh + 'px');
+    }
     bar.textContent = 'إصدار ' + VER + ' · كاش ' + swState + ' · شاشة ' + innerWidth + '×' + innerHeight +
       ' · حجم ' + fs +
       ' · آيات ' + texts.length +
