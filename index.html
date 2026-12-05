@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>مصحفي — المصحف والترديد</title>
 <meta name="description" content="المصحف كامل بالرسم العثماني وألوان التجويد، مع الترديد والتفسير الميسر والإذاعة ومواقيت الصلاة">
 <meta name="theme-color" content="#0f5132">
@@ -727,6 +727,10 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 .mushaf-page .mp-ayah.tp-5 { background: rgba(123,31,162,.05); }
 .mushaf-page .mp-ayah.tp-6 { background: rgba(93,64,55,.05); }
 
+/* منع القص الأفقي وتصغير الحواشي على الشاشات الضيقة */
+.mushaf-page { box-sizing: border-box; max-width: calc(100vw - 8px); overflow: hidden; }
+@media (max-width: 480px) { .mushaf-page { padding-left: 6px; padding-right: 6px; margin-left: auto; margin-right: auto; border-width: 2px; } }
+
 </style>
 </head>
 <body class="theme-light">
@@ -1007,7 +1011,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796467644";</script>
+<script>window.__BUILD__="1796467845";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2106,60 +2110,54 @@ function pageLineHtml(words) {
   return html;
 }
 
-let pageBaseFs = 15;
-
 function fitPageLines() {
   const el = $('#mushafPage');
   if (!el) return;
   let rows = Array.from(el.querySelectorAll('.mp-line'));
   if (!rows.length) return;
-  // احذف الأسطر الفارغة في آخر الصفحة (مالهاش معنى بصري) وخلي اللي في النص
   while (rows.length && rows[rows.length - 1].classList.contains('mp-empty')) {
     const last = rows.pop();
     if (last.parentNode) last.parentNode.removeChild(last);
   }
   const box = $('#readerBody');
+  const vw = Math.min(window.innerWidth || 360, document.documentElement.clientWidth || 9999);
   const avail = Math.max(240, (box ? box.clientHeight : window.innerHeight) - 14);
-  const pageW = el.clientWidth || (box ? box.clientWidth - 24 : 340);
+  const pageW = Math.min(el.clientWidth || 340, vw - 8);
+  el.style.maxWidth = (vw - 8) + 'px';
   const targetH = Math.min(avail, pageW / 0.66);
   el.style.height = targetH.toFixed(0) + 'px';
   const gap = Math.max(0, (avail - targetH) / 2).toFixed(0) + 'px';
-  el.style.marginTop = gap;
-  el.style.marginBottom = gap;
+  el.style.marginTop = gap; el.style.marginBottom = gap;
   const heads = rows.filter(r => r.classList.contains('mp-head') || r.classList.contains('mp-basmala'));
   const body = rows.filter(r => heads.indexOf(r) < 0);
   const wordRows = body.filter(r => r.classList.contains('mp-words'));
   const cs = getComputedStyle(el);
   const innerH = Math.max(140, targetH - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 8);
-  const innerW = Math.max(120, (el.clientWidth || pageW) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2);
-
-  const apply = fs => {
-    el.style.fontSize = fs.toFixed(2) + 'px';
-    heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
-    body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
-  };
-  const wraps = fs => {
-    apply(fs);
-    return wordRows.some(r => r.scrollWidth > innerW + 2 || r.scrollHeight > fs * 2.0);
-  };
-  let fs = 30;
-  if (wraps(fs)) {
-    let lo = 7, hi = 30;
-    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (wraps(mid)) hi = mid; else lo = mid; }
-    fs = lo;
-  }
-  if (wordRows.length >= 13) pageBaseFs = fs; else fs = Math.min(fs, pageBaseFs);
-  apply(fs);
+  const innerW = Math.max(120, pageW - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 8);
+  // قياس العرض الطبيعي لكل سطر عند خط مرجعي ثم حساب أكبر خط يتسع
+  const REF = 40;
+  el.style.fontSize = REF + 'px';
+  let maxNat = 1;
+  wordRows.forEach(r => {
+    const old = r.style.cssText;
+    r.style.cssText = 'display:inline-block;width:auto;white-space:nowrap;text-align:start;text-align-last:auto;position:absolute;visibility:hidden';
+    const w = r.getBoundingClientRect().width;
+    r.style.cssText = old;
+    if (w > maxNat) maxNat = w;
+  });
+  let fs = Math.floor((innerW / maxNat * REF * 0.985) * 10) / 10;
+  fs = Math.max(7, Math.min(fs, 30));
+  el.style.fontSize = fs.toFixed(2) + 'px';
+  heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
+  body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
   let headH = 0;
   heads.forEach(h => {
     const hs = getComputedStyle(h);
     headH += h.getBoundingClientRect().height + (parseFloat(hs.marginTop) || 0) + (parseFloat(hs.marginBottom) || 0);
   });
   const slot = Math.max(12, (innerH - headH) / Math.max(1, body.length));
-  body.forEach(r => {
-    r.style.height = slot.toFixed(1) + 'px';
-    r.style.lineHeight = slot.toFixed(1) + 'px';
-  });
+  body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; });
+  el.dataset.fs = fs.toFixed(1);
   if (state.bigPage) { el.style.fontSize = Math.max(fs, 15).toFixed(2) + 'px'; }
 }
 
@@ -2172,6 +2170,7 @@ async function renderLayoutPage(p) {
     return '<div class="mp-line mp-empty">&nbsp;</div>';
   }).join('');
   $('#mushafPage').innerHTML = html;
+  try { if (document.fonts && document.fonts.ready) { await document.fonts.load('30px ' + (getComputedStyle(document.body).getPropertyValue('--quran-font') || 'serif').split(',')[0]); await document.fonts.ready; } } catch (e) {}
   fitPageLines();
   applyPageFontBtn();
 }
@@ -2826,7 +2825,8 @@ async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.addEventListener('resize', () => { if (state.pageMode) fitPageFont(); });
+  window.addEventListener('resize', () => { if (state.pageMode) renderMushafPage(state.page); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.pageMode) renderMushafPage(state.page); });
 }
 
 
