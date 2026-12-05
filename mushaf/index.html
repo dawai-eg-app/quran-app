@@ -759,6 +759,24 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 }
 .mushaf-page.bigpage { overflow: visible; width: max-content !important; max-width: none !important; }
 
+/* ===== صفحة المصحف: متتعرضش قبل ما تتقاس (منع فلاش المقاس الغلط) ===== */
+.mushaf-frame.mp-measuring, .mushaf-page.mp-measuring { visibility: hidden !important; }
+
+/* ===== وضع الخط الأكبر: الشريطين يختفوا والصفحة تاخد الشاشة ===== */
+body.mp-immersive .reader-topbar,
+body.mp-immersive #pageNav,
+body.mp-immersive #playerBar { display: none !important; }
+body.mp-immersive .reader-body { padding: 4px 4px 6px !important; }
+#mpRestoreBtn {
+  position: fixed; inset-inline-start: 10px; bottom: 14px; z-index: 70;
+  width: 42px; height: 42px; border-radius: 50%; padding: 0;
+  border: 1px solid rgba(168,132,58,.55); background: rgba(253,250,242,.94);
+  color: #0f5132; font-size: 17px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,.18);
+}
+body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; border-color: rgba(200,170,100,.5); }
+#mpRestoreBtn.hidden { display: none !important; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -963,6 +981,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
       <button class="pb-btn accent" id="repeatBtn" title="الترديد">ترديد</button>
     </div>
   </div>
+  <button type="button" id="mpRestoreBtn" class="hidden" aria-label="إظهار الأشرطة" title="إظهار الأشرطة">☰</button>
 </section>
 
 <!-- ===== الطبقات ===== -->
@@ -1063,7 +1082,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796473019";</script>
+<script>window.__BUILD__="1796487420";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1138,6 +1157,7 @@ const state = {
   pageMode: store.get('pageMode', false),
   hifz: null,
   bigPage: store.get('bigPage', false),
+  barsShown: false,
   page: 1,
   selected: 1,
   pos: store.get('pos', null),
@@ -1940,9 +1960,12 @@ function bind() {
 
   // وضع صفحة المصحف
   $('#pageModeBtn').addEventListener('click', () => setPageMode(!state.pageMode));
+  const mpRestore = $('#mpRestoreBtn');
+  if (mpRestore) mpRestore.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleMpBars(); });
   $('#pagePrev').addEventListener('click', () => { if (state.page > 1) renderMushafPage(state.page - 1); });
   $('#pageNext').addEventListener('click', () => { if (state.page < 604) renderMushafPage(state.page + 1); });
   $('#mushafPage').addEventListener('click', e => {
+    if (mpBarsHidden()) { state.barsShown = true; applyMpBars(); return; }
     const el = e.target.closest('.mp-ayah');
     if (!el) return;
     const sv = +el.dataset.s, av = +el.dataset.a;
@@ -2245,6 +2268,21 @@ function pageLineHtml(words) {
   return html;
 }
 
+// إخفاء الصفحة لحد ما القياس يخلص: مفيش فلاش بمقاس غلط، وفيه حد أقصى للانتظار
+let mpRevealTimer = 0;
+function mpHidePage() {
+  const f = $('#mushafFrame') || $('#mushafPage');
+  if (f) f.classList.add('mp-measuring');
+  clearTimeout(mpRevealTimer);
+  mpRevealTimer = setTimeout(mpRevealPage, 2500);
+}
+function mpRevealPage() {
+  clearTimeout(mpRevealTimer);
+  mpRevealTimer = 0;
+  const f = $('#mushafFrame') || $('#mushafPage');
+  if (f) f.classList.remove('mp-measuring');
+}
+
 // صفحة المصحف: العرض محدود بعرض الشاشة، والخط بيتصغّر لحد ما كل حرف يدخل جوّه البرواز
 function layoutMushafPage() {
   const el = $('#mushafPage');
@@ -2327,9 +2365,11 @@ async function renderLayoutPage(p) {
     if (item[0] === 'b') return '<div class="mp-line mp-basmala">' + esc(DATA.quran.basmala || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</div>';
     return '<div class="mp-line mp-empty">&nbsp;</div>';
   }).join('');
+  mpHidePage();
   $('#mushafPage').innerHTML = html;
   try { if (document.fonts && document.fonts.ready) { await document.fonts.load('30px ' + (getComputedStyle(document.body).getPropertyValue('--quran-font') || 'serif').split(',')[0]); await document.fonts.ready; } } catch (e) {}
   fitPageLines();
+  mpRevealPage();
   setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 250);
   setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 900);
   setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 2200);
@@ -2415,6 +2455,8 @@ function setPageMode(on) {
   $('#pageNav').classList.toggle('hidden', !state.pageMode);
   $('#mushafPage').classList.toggle('hidden', !state.pageMode);
   if ($('#mushafFrame')) $('#mushafFrame').classList.toggle('hidden', !state.pageMode);
+  state.barsShown = false;
+  applyMpBars();
   if (state.pageMode) requestAnimationFrame(() => layoutMushafPage());
   if (state.pageMode) {
     renderMushafPage(pageOfAyah(state.surah, state.ayah));
@@ -2653,6 +2695,7 @@ function openKhatmaPage() {
   $('#ayahsWrap').classList.add('hidden');
   $('#surahNav').classList.add('hidden');
   $('#basmalaLine').classList.add('hidden');
+  applyMpBars();
   renderMushafPage(page);
 }
 
@@ -2966,6 +3009,7 @@ async function init() {
     if ($('#mushafFrame')) $('#mushafFrame').classList.remove('hidden');
     $('#ayahsWrap').classList.add('hidden');
     $('#surahNav').classList.add('hidden');
+    applyMpBars();
   }
   switchTab('mushaf');
 
@@ -3155,6 +3199,24 @@ function qiblaListen() {
   }
 }
 
+// وضع الخط الأكبر: الشريطين فوق وتحت يختفوا والصفحة تاخد الشاشة
+function mpBarsHidden() { return !!(state.pageMode && state.bigPage && !state.barsShown); }
+function applyMpBars() {
+  const hide = mpBarsHidden();
+  document.body.classList.toggle('mp-immersive', hide);
+  const b = $('#mpRestoreBtn');
+  if (b) b.classList.toggle('hidden', !(state.pageMode && state.bigPage));
+  if (state.pageMode) {
+    requestAnimationFrame(() => layoutMushafPage());
+    setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 150);
+  }
+}
+function toggleMpBars() {
+  if (!state.pageMode || !state.bigPage) return;
+  state.barsShown = !state.barsShown;
+  applyMpBars();
+}
+
 function applyPageFontBtn() {
   const b = $('#pageFontBtn');
   if (!b) return;
@@ -3164,8 +3226,10 @@ function applyPageFontBtn() {
 
 function togglePageFont() {
   state.bigPage = !state.bigPage;
+  state.barsShown = false;
   store.set('bigPage', state.bigPage);
   applyPageFontBtn();
+  applyMpBars();
   if (state.pageMode) renderMushafPage(state.page, { silent: true });
   else fitPageFont();
   applyPageFontBtn();
