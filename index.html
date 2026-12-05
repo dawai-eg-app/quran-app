@@ -897,7 +897,7 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796450816";</script>
+<script>window.__BUILD__="1796450917";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1935,7 +1935,8 @@ function markPagePlaying() {
 function fitPageFont() {
   const el = $('#mushafPage');
   if (!el) return;
-  const avail = Math.max(260, window.innerHeight - 215);
+  const top = el.getBoundingClientRect().top || 0;
+  const avail = Math.max(240, window.innerHeight - top - 96);
   const fits = fs => { el.style.fontSize = fs.toFixed(2) + 'px'; return el.scrollHeight <= avail; };
   if (fits(34)) return;
   let lo = 8, hi = 34;
