@@ -501,10 +501,20 @@ body.theme-dark .mp-head {
 body.theme-dark .mp-ayah.playing { background: rgba(143,208,174,.16); }
 .mp-ayah.selected { outline: 1px dashed rgba(15,81,50,.35); }
 .mp-num {
-  display: inline-block; font-size: .58em; line-height: 1.7; min-width: 1.9em;
-  text-align: center; padding: 0 1px; margin: 0 3px; vertical-align: middle;
-  color: #0f5132; border: 1px solid rgba(15,81,50,.3); border-radius: 50%;
+  display: inline-block; width: 1.62em; height: 1.62em; line-height: 1.62em;
+  font-size: .52em; text-align: center; margin: 0 4px; vertical-align: middle;
+  color: #6f5014; border: 0; border-radius: 0; min-width: 0; padding: 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><g fill='none' stroke='%23a8843a' stroke-width='2' stroke-linejoin='round'><path d='M24 3c4.5 8 8.5 12 21 21-12.5 9-16.5 13-21 21-4.5-8-8.5-12-21-21C15.5 15 19.5 11 24 3z'/><circle cx='24' cy='24' r='11.5'/></g></svg>") center/contain no-repeat;
 }
+body.theme-dark .mp-num { color: #d8c48a; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><g fill='none' stroke='%23c8aa64' stroke-width='2' stroke-linejoin='round'><path d='M24 3c4.5 8 8.5 12 21 21-12.5 9-16.5 13-21 21-4.5-8-8.5-12-21-21C15.5 15 19.5 11 24 3z'/><circle cx='24' cy='24' r='11.5'/></g></svg>") center/contain no-repeat; }
+.mp-foot {
+  margin-top: 10px; padding-top: 7px;
+  border-top: 2px double rgba(168,132,58,.75);
+  text-align: center; text-align-last: center;
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  font-size: 12px; line-height: 1.9; color: #7a5a1c; letter-spacing: 0;
+}
+body.theme-dark .mp-foot { color: #d8c48a; border-top-color: rgba(200,170,100,.5); }
 body.theme-dark .mp-num { color: #8fd0ae; }
 body.tajweed-off .mushaf-page [class^="tj-"],
 body.tajweed-off .mushaf-page [class*=" tj-"] { color: inherit !important; }
@@ -887,7 +897,7 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796450207";</script>
+<script>window.__BUILD__="1796450366";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1756,17 +1766,21 @@ function bind() {
     renderAzkar();
     if (left === 0) toast('تم ✓');
   });
-  // الخرائط
-  bindMapPanZoom();
+  // الخرائط (كودها باقي في الريبو، بس الواجهة مش موجودة — بنربط بس لو العناصر موجودة)
   bindTopics();
-  $('#mapSelect').addEventListener('change', e => {
-    mapState.id = e.target.value;
-    mapState.ready = false;
-    drawMap();
-  });
-  $('#mapZoomIn').addEventListener('click', () => mapZoom(1.18));
-  $('#mapZoomOut').addEventListener('click', () => mapZoom(0.85));
-  $('#mapReset').addEventListener('click', () => { mapState.scale = 1; mapState.x = 0; mapState.y = 0; applyMapTransform(); });
+  const mapSel = $('#mapSelect');
+  if (mapSel) {
+    bindMapPanZoom();
+    mapSel.addEventListener('change', e => {
+      mapState.id = e.target.value;
+      mapState.ready = false;
+      drawMap();
+    });
+    const zi = $('#mapZoomIn'), zo = $('#mapZoomOut'), rs = $('#mapReset');
+    if (zi) zi.addEventListener('click', () => mapZoom(1.18));
+    if (zo) zo.addEventListener('click', () => mapZoom(0.85));
+    if (rs) rs.addEventListener('click', () => { mapState.scale = 1; mapState.x = 0; mapState.y = 0; applyMapTransform(); });
+  }
 
   // السبحة
   $('#tabSabha').addEventListener('click', e => {
@@ -1942,6 +1956,10 @@ function renderMushafPage(p, opts) {
     if (line) html.push('<div class="mp-line">' + line + '</div>');
   });
   while (html.length < 15) html.push('<div class="mp-line mp-empty"></div>');
+  const jz = (DATA.pages.juz && DATA.pages.juz[p - 1]) || 1;
+  const fnames = pageSurahNames(p);
+  const fname = fnames.length ? DATA.quran.surahs[fnames[0] - 1].name : '';
+  html.push('<div class="mp-foot">الجزء ' + ar(jz) + ' · سورة ' + esc(fname) + ' · ' + ar(p) + '</div>');
   $('#mushafPage').innerHTML = html.join('');
   state.page = p;
   const names = pageSurahNames(p);
