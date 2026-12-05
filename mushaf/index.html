@@ -756,6 +756,21 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 }
 .font-bar .pg-label { font-size: 12px; opacity: .7; }
 
+/* ===== بحث في الآيات + تبويب التفسير ===== */
+.search-modes { display: flex; gap: 8px; margin: 8px 2px 2px; }
+.smode { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.smode.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ayah-hit { padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.ayah-hit:active { background: var(--accent-soft); }
+.hit-text { font-family: var(--quran-font); font-size: 20px; line-height: 1.95; text-align: right; }
+.hit-text mark { background: #ffe9a8; color: inherit; padding: 0 1px; border-radius: 3px; }
+.hit-num { font-size: 13px; color: var(--accent); margin-right: 4px; }
+.hit-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.hits-head { font-size: 12px; color: var(--muted); padding: 6px 12px; }
+.taf-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.taf-tabs button { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.taf-tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
 </style>
 </head>
 <body class="theme-light">
@@ -806,7 +821,12 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
     </div>
 
     <div class="search"><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
+    <div class="search-modes">
+      <button type="button" class="smode on" data-mode="surah">السور</button>
+      <button type="button" class="smode" data-mode="ayah">الآيات</button>
+    </div>
     <ul id="surahList" class="surah-list"></ul>
+    <ul id="ayahResults" class="surah-list hidden"></ul>
   </div>
 
   <div id="tabRadio" class="tab-panel hidden">
@@ -1058,7 +1078,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796492268";</script>
+<script>window.__BUILD__="1796493901";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1090,7 +1110,7 @@ function toast(msg, ms = 2200) {
 }
 
 /* ================= البيانات ================= */
-const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null, maps: null, license: null, topics: null };
+const DATA = { quran: null, tafsir: null, tafsir2: null, reciters: [], azkar: null, pages: null, maps: null, license: null, topics: null };
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -1232,6 +1252,87 @@ function renderSurahList(filter = '') {
       <span class="surah-name">${esc(s.name)}</span>
       <span class="surah-meta">${s.type} · ${ayahWord(s.ayahs.length)}</span>
     </li>`).join('') || '<li class="empty">مفيش سورة بالاسم ده</li>';
+}
+
+/* ================= بحث في الآيات ================= */
+const AR_DIAC = /[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g;
+function normAr(s) {
+  return String(s).replace(AR_DIAC, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/\u0629/g, '\u0647')
+    .replace(/\s+/g, ' ').trim();
+}
+let AYAH_INDEX = null;
+function ayahIndex() {
+  if (AYAH_INDEX) return AYAH_INDEX;
+  AYAH_INDEX = [];
+  DATA.quran.surahs.forEach(s => s.ayahs.forEach((segs, i) => {
+    const raw = segs.map(x => x[1]).join('');
+    AYAH_INDEX.push({ s: s.n, a: i + 1, raw: raw, n: normAr(raw) });
+  }));
+  return AYAH_INDEX;
+}
+function hlRegex(words) {
+  const map = { '\u0627': '[\u0627\u0623\u0625\u0622\u0671]', '\u064A': '[\u064A\u0649]', '\u0648': '[\u0648\u0624]', '\u0647': '[\u0647\u0629]' };
+  const body = words.map(w => w.split('').map(ch => map[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\u064B-\u0652\u0670\u06D6-\u06ED]*')).join('|');
+  return new RegExp('(' + body + ')', 'g');
+}
+function searchAyahs(q) {
+  const words = normAr(q).split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const idx = ayahIndex(), out = [];
+  for (let i = 0; i < idx.length; i++) {
+    const it = idx[i];
+    let ok = true;
+    for (let w = 0; w < words.length; w++) { if (it.n.indexOf(words[w]) < 0) { ok = false; break; } }
+    if (ok) { out.push(it); if (out.length >= 150) break; }
+  }
+  return out;
+}
+function renderAyahResults(q) {
+  const box = $('#ayahResults');
+  const query = q.trim();
+  if (normAr(query).length < 2) { box.innerHTML = '<li class="empty">اكتب كلمتين على الأقل…</li>'; return; }
+  const hits = searchAyahs(query);
+  if (!hits.length) { box.innerHTML = '<li class="empty">مفيش آية فيها الكلام ده</li>'; return; }
+  const re = hlRegex(normAr(query).split(' ').filter(Boolean));
+  box.innerHTML = '<li class="hits-head">' + ar(hits.length) + ' نتيجة</li>' + hits.map(h => {
+    const surah = DATA.quran.surahs[h.s - 1];
+    const txt = esc(h.raw).replace(re, '<mark>$1</mark>');
+    return '<li class="ayah-hit" data-s="' + h.s + '" data-a="' + h.a + '">' +
+      '<div class="hit-text">' + txt + '<span class="hit-num">' + ar(h.a) + '</span></div>' +
+      '<div class="hit-meta">' + esc(surah.name) + ' · ' + ar(h.s) + ':' + ar(h.a) + '</div></li>';
+  }).join('');
+}
+function setSearchMode(mode) {
+  state.searchMode = mode === 'ayah' ? 'ayah' : 'surah';
+  $$('.smode').forEach(b => b.classList.toggle('on', b.dataset.mode === state.searchMode));
+  $('#surahList').classList.toggle('hidden', state.searchMode !== 'surah');
+  $('#ayahResults').classList.toggle('hidden', state.searchMode !== 'ayah');
+  $('#searchInput').placeholder = state.searchMode === 'ayah' ? 'ابحث في الآيات…' : 'ابحث باسم السورة أو رقمها';
+  const q = $('#searchInput').value;
+  if (state.searchMode === 'ayah') renderAyahResults(q); else renderSurahList(q);
+}
+
+/* ================= تفسير: الميسر / الجلالين ================= */
+const TAF_NAMES = { muyassar: 'الميسر', jalalayn: 'الجلالين' };
+async function fillTafsir(box) {
+  const body = box.querySelector('.taf-body');
+  if (!body) return;
+  const s = +body.dataset.s, a = +body.dataset.a;
+  const cur = store.get('taf', 'muyassar') === 'jalalayn' ? 'jalalayn' : 'muyassar';
+  const part = cur === 'jalalayn' ? 'tafsir2' : 'tafsir';
+  body.textContent = 'بيحمّل التفسير…';
+  try { await loadPart(part); } catch (e) { body.textContent = 'مش قادر يحمّل التفسير — اتأكد من النت'; return; }
+  const src = cur === 'jalalayn' ? DATA.tafsir2 : DATA.tafsir;
+  body.textContent = (src && src.surahs[s - 1] && src.surahs[s - 1][a - 1]) || 'التفسير مش متاح';
+}
+async function showTafsir(box, s, a) {
+  const cur = store.get('taf', 'muyassar') === 'jalalayn' ? 'jalalayn' : 'muyassar';
+  box.innerHTML = '<div class="taf-tabs">' + Object.keys(TAF_NAMES).map(k =>
+    '<button type="button" data-taf="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + TAF_NAMES[k] + '</button>').join('') +
+    '</div><div class="taf-body" data-s="' + s + '" data-a="' + a + '">بيحمّل التفسير…</div>';
+  await fillTafsir(box);
 }
 
 function ayahWord(n) {
@@ -1795,7 +1896,14 @@ function bind() {
   $$('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
   // قائمة السور
-  $('#searchInput').addEventListener('input', e => renderSurahList(e.target.value));
+  $('#searchInput').addEventListener('input', e => {
+    if (state.searchMode === 'ayah') renderAyahResults(e.target.value); else renderSurahList(e.target.value);
+  });
+  $$('.smode').forEach(b => b.addEventListener('click', () => setSearchMode(b.dataset.mode)));
+  $('#ayahResults').addEventListener('click', e => {
+    const li = e.target.closest('.ayah-hit');
+    if (li) openSurah(+li.dataset.s, +li.dataset.a);
+  });
   $('#surahList').addEventListener('click', e => {
     const li = e.target.closest('.surah-item');
     if (li) openSurah(+li.dataset.n, 1, { top: true });
@@ -1813,17 +1921,22 @@ function bind() {
 
   // آية: كشف / تحديد وتشغيل
   $('#ayahsWrap').addEventListener('click', async e => {
+    const tab = e.target.closest('[data-taf]');
+    if (tab) {
+      store.set('taf', tab.dataset.taf);
+      const box = tab.closest('.tafsir');
+      box.querySelectorAll('[data-taf]').forEach(b => b.classList.toggle('on', b === tab));
+      fillTafsir(box);
+      return;
+    }
     const taf = e.target.closest('[data-tafsir]');
     if (taf) {
       const n = +taf.dataset.tafsir;
       const box = $('#t' + n);
       if (box.classList.contains('hidden')) {
-        box.textContent = 'بيحمّل التفسير…';
-        box.classList.remove('hidden');
-        try { await loadPart('tafsir'); } catch (err) { box.textContent = 'مش قادر يحمّل التفسير — اتأكد من النت'; return; }
-        box.textContent = (DATA.tafsir && DATA.tafsir.surahs[state.surah - 1][n - 1]) || 'التفسير مش متاح';
         box.classList.remove('hidden');
         taf.textContent = 'إخفاء التفسير';
+        await showTafsir(box, state.surah, n);
       } else {
         box.classList.add('hidden');
         taf.textContent = 'تفسير';
