@@ -92,6 +92,7 @@ body.theme-dark {
 
 html, body {
   margin: 0; padding: 0; height: 100%;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   background: var(--bg); color: var(--text);
   font-family: var(--ui-font);
   overscroll-behavior-y: contain;
@@ -267,7 +268,7 @@ body { transition: background .2s ease, color .2s ease; }
 .nav-btn.active { color: var(--accent); font-weight: 700; }
 
 /* ===== القراءة ===== */
-.reader-body { flex: 1; overflow-y: auto; padding: 8px 16px 130px; -webkit-overflow-scrolling: touch; }
+.reader-body { flex: 1; overflow: auto; padding: 8px 16px 130px; -webkit-overflow-scrolling: touch; }
 .basmala {
   text-align: center; font-family: var(--quran-font);
   font-size: calc(var(--quran-size) * .9); color: var(--gold); padding: 14px 0 18px;
@@ -685,8 +686,8 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 
 
 /* ===== صفحة المصحف: توزيع الأسطر على ارتفاع الصفحة ===== */
-.mushaf-page { display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; }
-.mushaf-page .mp-line { flex: 0 0 auto; }
+.mushaf-page { display: flex; flex-direction: column; justify-content: flex-start; overflow: visible; }
+.mushaf-page .mp-line { flex: 0 0 auto; white-space: nowrap; }
 
 /* ===== ألوان المواضيع ===== */
 .ayah.tp-0 { background: rgba(15,81,50,.055); }
@@ -728,7 +729,9 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 .mushaf-page .mp-ayah.tp-6 { background: rgba(93,64,55,.05); }
 
 /* منع القص الأفقي وتصغير الحواشي على الشاشات الضيقة */
-.mushaf-page { box-sizing: border-box; max-width: calc(100vw - 8px); overflow: hidden; }
+.mushaf-page { box-sizing: border-box; max-width: calc(100vw - 8px); overflow: visible; }
+/* وضع الخط الأكبر: الصفحة تبقى أعرض من الشاشة، والتحريك الأفقي باللمس */
+.mushaf-page.wide { max-width: none !important; width: max-content; }
 @media (max-width: 480px) { .mushaf-page { padding-left: 6px; padding-right: 6px; margin-left: auto; margin-right: auto; border-width: 2px; } }
 
 </style>
@@ -1012,7 +1015,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796468647";</script>
+<script>window.__BUILD__="1796468923";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2132,7 +2135,8 @@ function fitPageLines() {
   const vw = Math.min(window.innerWidth || 360, document.documentElement.clientWidth || 9999);
   const avail = Math.max(240, (box ? box.clientHeight : window.innerHeight) - 14);
   const pageW = Math.min(el.clientWidth || 340, vw - 8);
-  el.style.maxWidth = (vw - 8) + 'px';
+  el.classList.toggle('wide', !!state.bigPage);
+  el.style.maxWidth = state.bigPage ? 'none' : (vw - 8) + 'px';
   const targetH = Math.min(avail, pageW / 0.66);
   el.style.height = targetH.toFixed(0) + 'px';
   const gap = Math.max(0, (avail - targetH) / 2).toFixed(0) + 'px';
@@ -2155,8 +2159,18 @@ function fitPageLines() {
     if (w > maxNat) maxNat = w;
   });
   let fs = Math.floor((innerW / maxNat * REF * 0.985) * 10) / 10;
-  fs = Math.max(7, Math.min(fs, 20));
+  fs = Math.max(7, Math.min(fs, state.bigPage ? 26 : 20));
   el.style.fontSize = fs.toFixed(2) + 'px';
+  // تحقّق فعلي: لو أي سطر لسه أوسع من الصفحة (تكبير تلقائي من المتصفح أو خط بديل)، صغّر لحد ما يدخل
+  if (!state.bigPage) {
+    for (let g = 0; g < 80; g++) {
+      const lim = Math.max(120, el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+      const over = wordRows.some(r => r.scrollWidth > lim + 1);
+      if (!over) break;
+      fs = Math.max(6, fs * 0.96);
+      el.style.fontSize = fs.toFixed(2) + 'px';
+    }
+  }
   heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
   body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
   let headH = 0;
@@ -2176,6 +2190,7 @@ function fitPageLines() {
   el.dataset.fit = fs.toFixed(1);
   el.dataset.fs = fs.toFixed(1);
   if (state.bigPage) { el.style.fontSize = Math.max(fs, 15).toFixed(2) + 'px'; }
+  el.dataset.wide = state.bigPage ? '1' : '0';
 }
 
 async function renderLayoutPage(p) {
@@ -2842,7 +2857,13 @@ async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.addEventListener('resize', () => { if (state.pageMode) renderMushafPage(state.page); });
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    if (w === lastW) return;
+    lastW = w;
+    if (state.pageMode) renderMushafPage(state.page, { silent: true });
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.pageMode) renderMushafPage(state.page); });
 }
 
