@@ -843,6 +843,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
+<script>window.__BUILD__="1796429639";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -878,7 +879,7 @@ async function getJSON(url) {
 }
 
 async function loadData() {
-  let b = await getJSON('data.json?v=7');
+  let b = await getJSON('data.json?b=' + (window.__BUILD__ || '7'));
   // لو النسخة المخزّنة قديمة (من غير بيانات الصفحات) نجيبها من الشبكة مباشرة
   if (!b || !b.pages) b = await getJSON('data.json?fresh=' + Date.now());
   DATA.quran = b.quran;
