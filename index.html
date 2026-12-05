@@ -868,6 +868,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
     <div class="seg" id="azkarSeg">
       <button class="seg-btn active" data-sec="morning">الصباح</button>
       <button class="seg-btn" data-sec="evening">المساء</button>
+      <button class="seg-btn" data-sec="ramadan">رمضان</button>
     </div>
     <div class="card azkar-wrap">
       <ul id="azkarList" class="azkar-list"></ul>
@@ -1011,7 +1012,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796467938";</script>
+<script>window.__BUILD__="1796468423";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1584,6 +1585,12 @@ function saveAzkarProgress(sec, p) { try { localStorage.setItem(azkarKey(sec), J
 async function renderAzkar() {
   if (!DATA.azkar) {
     try { await loadPart('azkar'); } catch (e) { $('#azkarSource').textContent = 'مش قادر يحمّل الأذكار — اتأكد من النت'; return; }
+  }
+  if (state.azkarSec === 'ramadan') {
+    $('#azkarSource').textContent = 'المصدر: ' + (DATA.azkar.ramadan_source || 'حصن المسلم');
+    $('#azkarList').innerHTML = (DATA.azkar.ramadan || []).map(it =>
+      `<li class="zikr"><p class="zikr-title" style="font-weight:700;margin:0 0 6px;color:#0f5132">${esc(it.title)}</p><p class="zikr-text">${esc(it.text)}</p></li>`).join('');
+    return;
   }
   const items = DATA.azkar.items;
   const sec = state.azkarSec;
