@@ -581,6 +581,23 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 .map-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 14px 0; font-size: 12px; opacity: .85; }
 .map-legend span { display: inline-flex; align-items: center; gap: 4px; }
 
+/* ===== خريطة المواضيع ===== */
+.topic-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 14px 20px; }
+.topic-card {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: right;
+  border: 1px solid rgba(15,81,50,.22); background: var(--card); color: var(--text);
+  border-radius: 14px; padding: 12px 12px; font-family: var(--ui-font); cursor: pointer;
+}
+.topic-card:active { background: rgba(15,81,50,.08); }
+.tc-num {
+  flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(15,81,50,.1); color: var(--accent); font-size: 12px; font-weight: 700;
+}
+.tc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tc-title { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.tc-range { font-size: 11.5px; color: var(--muted); }
+body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,174,.3); }
+
 </style>
 </head>
 <body class="theme-light">
@@ -671,25 +688,14 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
     </div>
   </div>
 
-  <div id="tabMaps" class="tab-panel hidden">
+  <div id="tabTopics" class="tab-panel hidden">
     <div class="maps-head">
-      <h3>خرائط الآيات</h3>
-      <select id="mapSelect" aria-label="اختيار الخريطة"></select>
+      <h3>خريطة المواضيع</h3>
+      <select id="topicSelect" aria-label="اختيار السورة"></select>
     </div>
-    <p class="muted" id="mapSub"></p>
-    <div class="map-tools">
-      <button class="mini" id="mapZoomIn">تكبير +</button>
-      <button class="mini" id="mapZoomOut">تصغير −</button>
-      <button class="mini" id="mapReset">رجّع مكانها</button>
-    </div>
-    <div id="mapWrap" class="map-wrap">
-      <div id="mapCanvas" class="map-canvas">
-        <svg id="mapEdges" class="map-edges"></svg>
-        <div id="mapNodes" class="map-nodes"></div>
-      </div>
-    </div>
-    <div class="map-legend" id="mapLegend"></div>
-    <p class="hint">اسحب بإصبعك لتحريك الخريطة، وكبّر بإصبعين أو بالأزرار. العلاقات المرسومة هي اللي واضحة من نص الآيات نفسها.</p>
+    <p class="muted" id="topicSub"></p>
+    <div id="topicList" class="topic-list"></div>
+    <p class="hint">كل موضوع بيجمع الآيات اللي بتتكلم فيه، والأرقام هي أرقام الآيات في السورة. اضغط على الموضوع تفتح آياته في المصحف.</p>
   </div>
 
   <div id="tabSabha" class="tab-panel hidden">
@@ -725,6 +731,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
     <button class="nav-btn" data-tab="prayer"><span>🕌</span>المواقيت</button>
     <button class="nav-btn" data-tab="azkar"><span>📿</span>الأذكار</button>
     <button class="nav-btn" data-tab="sabha"><span>✦</span>السبحة</button>
+    <button class="nav-btn" data-tab="topics"><span>📑</span>المواضيع</button>
   </nav>
 </section>
 
@@ -852,7 +859,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796449982";</script>
+<script>window.__BUILD__="1796450107";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -879,7 +886,7 @@ function toast(msg, ms = 2200) {
 }
 
 /* ================= البيانات ================= */
-const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null, maps: null, license: null };
+const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null, maps: null, license: null, topics: null };
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -898,6 +905,7 @@ async function loadData() {
   DATA.pages = b.pages;
   DATA.maps = b.maps;
   DATA.license = b.license;
+  DATA.topics = b.topics;
 }
 
 /* ================= الحالة ================= */
@@ -1477,11 +1485,11 @@ function switchTab(tab) {
   $('#tabPrayer').classList.toggle('hidden', tab !== 'prayer');
   $('#tabAzkar').classList.toggle('hidden', tab !== 'azkar');
   $('#tabSabha').classList.toggle('hidden', tab !== 'sabha');
-  $('#tabMaps').classList.toggle('hidden', tab !== 'maps');
+  const tp = $('#tabTopics'); if (tp) tp.classList.toggle('hidden', tab !== 'topics');
   if (tab === 'prayer') loadPrayers(false);
   if (tab === 'azkar') renderAzkar();
   if (tab === 'sabha') renderSabha();
-  if (tab === 'maps') openMaps();
+  if (tab === 'topics') openTopics();
 }
 
 function savePos() {
@@ -1722,6 +1730,7 @@ function bind() {
   });
   // الخرائط
   bindMapPanZoom();
+  bindTopics();
   $('#mapSelect').addEventListener('change', e => {
     mapState.id = e.target.value;
     mapState.ready = false;
@@ -2485,6 +2494,68 @@ async function init() {
 }
 
 init();
+
+
+/* ================= خريطة المواضيع ================= */
+const topicState = { surah: 1 };
+
+function topicsFor(n) {
+  const list = (DATA.topics && DATA.topics.surahs) || [];
+  return list.find(s => s.n === n) || list[0] || null;
+}
+
+function renderTopicSelect() {
+  const sel = $('#topicSelect');
+  if (!sel || !DATA.topics) return;
+  sel.innerHTML = DATA.topics.surahs.map(s => '<option value="' + s.n + '">سورة ' + esc(s.name) + '</option>').join('');
+  sel.value = String(topicState.surah);
+}
+
+function renderTopics() {
+  const box = $('#topicList');
+  const sub = $('#topicSub');
+  const s = topicsFor(topicState.surah);
+  if (!box || !s) return;
+  if (sub) sub.textContent = 'سورة ' + s.name + ' — ' + ar(s.topics.length) + ' موضوعًا';
+  box.innerHTML = s.topics.map((t, i) => {
+    const range = t.f === t.to ? ('الآية ' + ar(t.f)) : ('الآيات ' + ar(t.f) + '–' + ar(t.to));
+    return '<button class="topic-card" data-f="' + t.f + '">' +
+      '<span class="tc-num">' + ar(i + 1) + '</span>' +
+      '<span class="tc-body"><span class="tc-title">' + esc(t.t) + '</span>' +
+      '<span class="tc-range">' + range + '</span></span></button>';
+  }).join('');
+}
+
+function openTopics() {
+  renderTopicSelect();
+  renderTopics();
+}
+
+function bindTopics() {
+  const sel = $('#topicSelect');
+  if (sel && !sel.dataset.bound) {
+    sel.dataset.bound = '1';
+    sel.addEventListener('change', () => {
+      topicState.surah = +sel.value;
+      renderTopics();
+      store.set('topicSurah', topicState.surah);
+    });
+  }
+  const box = $('#topicList');
+  if (box && !box.dataset.bound) {
+    box.dataset.bound = '1';
+    box.addEventListener('click', e => {
+      const card = e.target.closest('.topic-card');
+      if (!card) return;
+      const s = topicsFor(topicState.surah);
+      if (!s) return;
+      switchTab('mushaf');
+      openSurah(s.n, +card.dataset.f, { top: true });
+    });
+  }
+  const saved = store.get('topicSurah', 1);
+  if (saved) topicState.surah = saved;
+}
 
 </script>
 </body>
