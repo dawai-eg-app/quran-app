@@ -451,7 +451,7 @@ body.tajweed-off .ayah-text [class*=" tj-"] { color: inherit !important; }
   padding: 18px 14px 26px; direction: rtl;
   font-family: 'AmiriQuran', 'Amiri', serif;
   font-size: calc(var(--quran-size, 30px) * 0.78);
-  line-height: 2.45;
+  line-height: 2.15;
   max-width: 900px; margin: 8px auto 18px;
   border: 3px double rgba(168,132,58,.85);
   border-radius: 14px;
@@ -897,7 +897,7 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796450366";</script>
+<script>window.__BUILD__="1796450490";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1927,6 +1927,24 @@ function markPagePlaying() {
   });
 }
 
+function fitPageFont() {
+  const el = $('#mushafPage');
+  if (!el) return;
+  const ls = Array.from(el.querySelectorAll('.mp-line'));
+  if (!ls.length) return;
+  const noWrap = fs => {
+    el.style.fontSize = fs.toFixed(2) + 'px';
+    return ls.every(l => l.scrollWidth <= l.clientWidth + 1);
+  };
+  let lo = 8, hi = 32;
+  if (noWrap(hi)) { el.style.fontSize = hi + 'px'; return; }
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    if (noWrap(mid)) lo = mid; else hi = mid;
+  }
+  el.style.fontSize = lo.toFixed(2) + 'px';
+}
+
 function renderMushafPage(p, opts) {
   opts = opts || {};
   p = Math.min(Math.max(1, p | 0), 604);
@@ -1961,6 +1979,7 @@ function renderMushafPage(p, opts) {
   const fname = fnames.length ? DATA.quran.surahs[fnames[0] - 1].name : '';
   html.push('<div class="mp-foot">الجزء ' + ar(jz) + ' · سورة ' + esc(fname) + ' · ' + ar(p) + '</div>');
   $('#mushafPage').innerHTML = html.join('');
+  fitPageFont();
   state.page = p;
   const names = pageSurahNames(p);
   $('#surahTitle').textContent = names.length === 1 ? 'سورة ' + DATA.quran.surahs[names[0] - 1].name : 'المصحف';
@@ -2537,6 +2556,7 @@ async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+  window.addEventListener('resize', () => { if (state.pageMode) fitPageFont(); });
 }
 
 init();
