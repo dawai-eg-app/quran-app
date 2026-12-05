@@ -236,25 +236,15 @@ body { transition: background .2s ease, color .2s ease; }
 /* ===== شريط التبويبات ===== */
 .bottom-nav {
   position: fixed; bottom: 0; inset-inline: 0; max-width: 720px; margin: 0 auto;
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 1px;
-  background: var(--card); border-top: 1px solid var(--line);
-  padding: 5px 3px calc(5px + env(safe-area-inset-bottom)); z-index: 8;
+  display: flex; background: var(--card); border-top: 1px solid var(--line);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 8;
 }
 .nav-btn {
-  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  border: none; background: transparent; color: var(--muted); overflow: hidden;
-  font-family: var(--ui-font); font-size: 10px; line-height: 1.15; white-space: nowrap;
-  padding: 5px 1px; cursor: pointer;
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: none; background: transparent; color: var(--muted);
+  font-family: var(--ui-font); font-size: 11px; padding: 6px 0; cursor: pointer;
 }
-.nav-btn span { font-size: 16px; line-height: 1; }
-@media (max-width: 344px) {
-  .nav-btn { font-size: 9px; padding: 4px 0; }
-  .nav-btn span { font-size: 15px; }
-}
-@media (max-width: 320px) {
-  .nav-btn { font-size: 8px; }
-  .nav-btn span { font-size: 14px; }
-}
+.nav-btn span { font-size: 18px; }
 .nav-btn.active { color: var(--accent); font-weight: 700; }
 
 /* ===== القراءة ===== */
@@ -853,7 +843,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796449295";</script>
+<script>window.__BUILD__="1796439733";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2444,7 +2434,7 @@ async function init() {
   renderContinue();
   loadPrayers(false);
   renderReciters();
-  var srcBox = document.querySelector('#tabMushaf') || document.querySelector('#home');
+  var srcBox = document.querySelector('#home');
   if (srcBox && !document.querySelector('.rights-card')) {
     var lic = (DATA.license && DATA.license.notice) || '';
     srcBox.insertAdjacentHTML('beforeend',
