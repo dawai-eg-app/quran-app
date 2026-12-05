@@ -1015,7 +1015,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796468923";</script>
+<script>window.__BUILD__="1796469070";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2171,6 +2171,11 @@ function fitPageLines() {
       el.style.fontSize = fs.toFixed(2) + 'px';
     }
   }
+  if (state.bigPage) {
+    // «خط أكبر»: الصفحة تبقى أعرض من الشاشة والتحريك الأفقي باللمس
+    fs = Math.min(fs * 1.35, 26);
+    el.style.fontSize = fs.toFixed(2) + 'px';
+  }
   heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
   body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
   let headH = 0;
@@ -3035,9 +3040,10 @@ function togglePageFont() {
   state.bigPage = !state.bigPage;
   store.set('bigPage', state.bigPage);
   applyPageFontBtn();
-  fitPageFont();
+  if (state.pageMode) renderMushafPage(state.page, { silent: true });
+  else fitPageFont();
   applyPageFontBtn();
-  toast(state.bigPage ? 'الخط بقى أكبر — اسحب لتحت لتكمل الصفحة' : 'رجعت لـ١٥ سطر كاملين');
+  toast(state.bigPage ? 'الخط بقى أكبر — حرّك الصفحة يمين وشمال' : 'رجعت للحجم اللي جوّه الشاشة');
 }
 
 function bindQibla() {
