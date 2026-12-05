@@ -957,7 +957,7 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796451534";</script>
+<script>window.__BUILD__="1796451685";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2581,7 +2581,10 @@ function openMaps() {
 }
 
 /* ================= البداية ================= */
+window.__scriptEnd = 'reached';
+
 async function init() {
+  window.__initStarted = true;
   applyTheme();
   applyFont();
   applyTajweed();
@@ -2821,6 +2824,7 @@ function bindQibla() {
 }
 
 
+window.__beforeInit = true;
 init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e)); });
 
 </script>
