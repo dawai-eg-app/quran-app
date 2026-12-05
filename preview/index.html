@@ -1000,7 +1000,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796466896";</script>
+<script>window.__BUILD__="1796466959";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2124,7 +2124,7 @@ function fitPageLines() {
   const wordRows = body.filter(r => r.classList.contains('mp-words'));
   const cs = getComputedStyle(el);
   const innerH = Math.max(140, targetH - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 8);
-  const innerW = Math.max(120, (el.clientWidth || pageW) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 6);
+  const innerW = Math.max(120, (el.clientWidth || pageW) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2);
 
   const apply = fs => {
     el.style.fontSize = fs.toFixed(2) + 'px';
