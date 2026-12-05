@@ -2219,7 +2219,7 @@ function drawMap() {
   const MAXW = 250;
   const LH = 29;
   const PADX = 12, PADY = 9;
-  const GAPX = 18, GAPY = 62;
+  const GAPX = 18, GAPY = 44;
 
   const items = map.nodes.map(n => {
     const text = mapText(n.s, n.a, n.f, n.t);
@@ -2268,7 +2268,13 @@ function drawMap() {
     y += maxH + GAPY;
   });
 
-  const totalW = maxRowW + 20;
+  const wrapEl = $('#mapWrap');
+  const wrapW = wrapEl ? wrapEl.clientWidth : 360;
+  const wrapH = wrapEl ? wrapEl.clientHeight : 480;
+  const CW = Math.max(maxRowW + 20, wrapW);
+  const offX = (CW - (maxRowW + 20)) / 2;
+  items.forEach(it => { it.x = it.x + offX; });
+  const totalW = CW;
   const totalH = y + 10;
 
   nodesBox.innerHTML = '';
@@ -2310,7 +2316,13 @@ function drawMap() {
   canvas.style.width = totalW + 'px';
   canvas.style.height = totalH + 'px';
 
-  if (!mapState.ready) { mapState.scale = 1; mapState.x = 0; mapState.y = 0; mapState.ready = true; }
+  if (!mapState.ready) {
+    const fit = Math.min(1, (wrapW - 12) / totalW, (wrapH - 12) / totalH);
+    mapState.scale = Math.max(0.45, fit);
+    mapState.x = 0;
+    mapState.y = 0;
+    mapState.ready = true;
+  }
   applyMapTransform();
   renderMapLegend(map);
 }
@@ -2329,7 +2341,10 @@ function renderMapLegend(map) {
 function applyMapTransform() {
   const canvas = $('#mapCanvas');
   if (!canvas) return;
-  canvas.style.transform = `translate(${mapState.x}px, ${mapState.y}px) scale(${mapState.scale})`;
+  const wrap = $('#mapWrap');
+  const cw = canvas.offsetWidth || 0;
+  const gap = wrap && cw ? Math.max(0, (wrap.clientWidth - cw * mapState.scale) / 2) : 0;
+  canvas.style.transform = `translate(${mapState.x - gap}px, ${mapState.y}px) scale(${mapState.scale})`;
 }
 
 function mapZoom(f) {
