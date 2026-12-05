@@ -688,6 +688,26 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 .mushaf-page { display: flex; flex-direction: column; justify-content: space-between; }
 .mushaf-page .mp-line { flex: 0 0 auto; }
 
+/* ===== ألوان المواضيع ===== */
+.ayah.tp-0, .mp-ayah.tp-0 { background: rgba(15,81,50,.10); }
+.ayah.tp-1, .mp-ayah.tp-1 { background: rgba(21,101,192,.10); }
+.ayah.tp-2, .mp-ayah.tp-2 { background: rgba(168,132,58,.14); }
+.ayah.tp-3, .mp-ayah.tp-3 { background: rgba(123,31,162,.10); }
+.ayah.tp-4, .mp-ayah.tp-4 { background: rgba(0,121,107,.10); }
+.ayah.tp-5, .mp-ayah.tp-5 { background: rgba(194,24,91,.09); }
+.ayah.tp-6, .mp-ayah.tp-6 { background: rgba(93,64,55,.10); }
+.ayah.tp-7, .mp-ayah.tp-7 { background: rgba(40,53,147,.10); }
+.ayah[class*="tp-"] { border-inline-start: 3px solid rgba(15,81,50,.35); }
+.mp-ayah[class*="tp-"] { border-radius: 4px; }
+body.theme-dark .ayah.tp-0, body.theme-dark .mp-ayah.tp-0 { background: rgba(143,208,174,.14); }
+body.theme-dark .ayah.tp-1, body.theme-dark .mp-ayah.tp-1 { background: rgba(144,202,249,.14); }
+body.theme-dark .ayah.tp-2, body.theme-dark .mp-ayah.tp-2 { background: rgba(216,196,138,.16); }
+body.theme-dark .ayah.tp-3, body.theme-dark .mp-ayah.tp-3 { background: rgba(206,147,216,.14); }
+body.theme-dark .ayah.tp-4, body.theme-dark .mp-ayah.tp-4 { background: rgba(128,203,196,.14); }
+body.theme-dark .ayah.tp-5, body.theme-dark .mp-ayah.tp-5 { background: rgba(244,143,177,.13); }
+body.theme-dark .ayah.tp-6, body.theme-dark .mp-ayah.tp-6 { background: rgba(188,170,164,.14); }
+body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159,168,218,.14); }
+
 </style>
 </head>
 <body class="theme-light">
@@ -968,7 +988,7 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796466146";</script>
+<script>window.__BUILD__="1796466260";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1190,6 +1210,16 @@ function openSurah(n, ayah, opts = {}) {
   if (!opts.silent) history.pushState({ reader: true, surah: n }, '', '#s/' + n + (state.ayah > 1 ? '/' + state.ayah : ''));
 }
 
+
+/* ================= ألوان المواضيع ================= */
+const TOPIC_COLORS = 8;
+function topicIndexFor(s, a) {
+  const t = DATA.topics && DATA.topics.surahs ? DATA.topics.surahs.find(x => x.n === s) : null;
+  if (!t) return -1;
+  const i = t.topics.findIndex(o => a >= o.f && a <= o.to);
+  return i < 0 ? -1 : (i % TOPIC_COLORS);
+}
+
 function renderAyahs() {
   const s = currentSurah();
   const wrap = $('#ayahsWrap');
@@ -1197,7 +1227,8 @@ function renderAyahs() {
   s.ayahs.forEach((segs, i) => {
     const n = i + 1;
     const body = segs.map(([rule, text]) => rule ? `<span class="tj-${rule}">${esc(text)}</span>` : esc(text)).join('');
-    frag.push(`<div class="ayah" id="a${n}" data-n="${n}">
+    const tk = topicIndexFor(s.n, n);
+    frag.push(`<div class="ayah${tk >= 0 ? ' tp-' + tk : ''}" id="a${n}" data-n="${n}">
       <p class="ayah-text">${body}<span class="ayah-num">${ar(n)}</span></p>
       <div class="ayah-tools"><button type="button" class="mini" data-tafsir="${n}">تفسير</button></div>
       <div class="tafsir hidden" id="t${n}"></div>
@@ -2044,7 +2075,8 @@ function pageLineHtml(words) {
     const group = words.slice(i, j);
     const cnt = MP.count[s + ':' + a] || 0;
     const endsHere = group[group.length - 1][2] >= cnt - 1;
-    html += '<span class="mp-ayah" data-s="' + s + '" data-a="' + a + '"><span class="mp-text">';
+    const tk = topicIndexFor(s, a);
+    html += '<span class="mp-ayah' + (tk >= 0 ? ' tp-' + tk : '') + '" data-s="' + s + '" data-a="' + a + '"><span class="mp-text">';
     group.forEach((g, k) => { if (k) html += ' '; html += wordHtml(s, a, g[2]); });
     html += '</span>';
     if (endsHere) html += '<span class="mp-num">' + ar(a) + '</span>';
@@ -2778,7 +2810,7 @@ async function openTopics() {
   if (!DATA.topics) {
     const box = $('#topicList');
     if (box) box.innerHTML = '<p class="muted" style="padding:14px">بيحمّل خريطة المواضيع…</p>';
-    try { await loadPart('topics'); } catch (e) {
+    try { await loadPart('topics'); renderAyahs(); if (state.pageMode) renderMushafPage(state.page); } catch (e) {
       if (box) box.innerHTML = '<p class="muted" style="padding:14px">مش قادر يحمّل خريطة المواضيع — اتأكد من النت وافتح التاب تاني.</p>';
       return;
     }
