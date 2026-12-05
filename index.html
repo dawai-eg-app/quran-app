@@ -843,7 +843,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796439146";</script>
+<script>window.__BUILD__="1796439390";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2287,6 +2287,8 @@ function drawMap() {
     el.style.top = it.y + 'px';
     it.lx = totalW - it.x - it.w;
     el.style.left = it.lx + 'px';
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
     el.dataset.s = it.n.s;
     el.dataset.a = it.n.a;
     const glyph = it.n.icon ? MAP_ICON_GLYPH[it.n.icon] : '';
