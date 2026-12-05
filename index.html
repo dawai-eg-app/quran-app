@@ -758,7 +758,6 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
   border-radius: 12px;
 }
 .mushaf-page.bigpage { overflow: visible; width: max-content !important; max-width: none !important; }
-.mushaf-page .mp-line { max-width: 100%; }
 
 </style>
 </head>
@@ -1064,7 +1063,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796472705";</script>
+<script>window.__BUILD__="1796473019";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2308,6 +2307,14 @@ function layoutMushafPage() {
   }
   el.dataset.fs = fs.toFixed(1);
   el.dataset.out = glyphOut() ? '1' : '0';
+  if (location.search.indexOf('dbg') >= 0) {
+    let d = document.getElementById('dbgBox');
+    if (!d) { d = document.createElement('div'); d.id = 'dbgBox'; d.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:4px;direction:ltr'; document.body.appendChild(d); }
+    const pr = el.getBoundingClientRect();
+    const rr = wordRows.map(r => { const g = document.createRange(); g.selectNodeContents(r); return g.getBoundingClientRect(); });
+    const minL = Math.min.apply(null, rr.map(x => x.left)), maxR = Math.max.apply(null, rr.map(x => x.right));
+    d.textContent = 'fs=' + fs.toFixed(1) + ' box=' + boxW() + ' worst=' + worstW() + ' out=' + (glyphOut() ? 1 : 0) + ' page=' + Math.round(pr.left) + '..' + Math.round(pr.right) + ' glyph=' + Math.round(minL) + '..' + Math.round(maxR) + ' vw=' + innerWidth;
+  }
 }
 
 function fitPageLines() { layoutMushafPage(); }
@@ -2323,6 +2330,9 @@ async function renderLayoutPage(p) {
   $('#mushafPage').innerHTML = html;
   try { if (document.fonts && document.fonts.ready) { await document.fonts.load('30px ' + (getComputedStyle(document.body).getPropertyValue('--quran-font') || 'serif').split(',')[0]); await document.fonts.ready; } } catch (e) {}
   fitPageLines();
+  setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 250);
+  setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 900);
+  setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 2200);
   applyPageFontBtn();
 }
 
@@ -2962,7 +2972,19 @@ async function init() {
   // فتح سورة من الرابط #s/2/255
   const m = location.hash.match(/^#s\/(\d+)(?:\/(\d+))?/);
   if (m) openSurah(+m[1], m[2] ? +m[2] : 1);
+  // فتح صفحة مصحف من الرابط #p/106
+  const mp = location.hash.match(/^#p\/(\d+)/);
+  if (mp) {
+    $('#home').classList.add('hidden');
+    $('#reader').classList.remove('hidden');
+    $('#playerBar').classList.remove('hidden');
+    setPageMode(true);
+    renderMushafPage(Math.min(604, Math.max(1, +mp[1])));
+  }
 
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener('loadingdone', () => { if (state.pageMode) layoutMushafPage(); });
+  }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
