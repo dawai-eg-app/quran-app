@@ -897,7 +897,7 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796450650";</script>
+<script>window.__BUILD__="1796450715";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2564,7 +2564,6 @@ async function init() {
   window.addEventListener('resize', () => { if (state.pageMode) fitPageFont(); });
 }
 
-init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e)); });
 
 
 /* ================= خريطة المواضيع ================= */
@@ -2627,6 +2626,8 @@ function bindTopics() {
   const saved = store.get('topicSurah', 1);
   if (saved) topicState.surah = saved;
 }
+
+init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e)); });
 
 </script>
 </body>
