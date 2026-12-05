@@ -1,4 +1,4 @@
-const VERSION = '1796493901';
+const VERSION = '1796493940';
 const CACHE = 'mushaf-' + VERSION;
 const SCOPE = self.registration.scope;
 
@@ -6,7 +6,7 @@ const SCOPE = self.registration.scope;
 const SHELL = ['index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png',
   'fonts/UthmanicHafs1Ver18.woff2'];
-const DATA = ['data.json', 'tafsir.json', 'azkar.json', 'topics.json'];
+const DATA = ['data.json', 'tafsir.json', 'tafsir2.json', 'azkar.json', 'topics.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
