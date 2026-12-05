@@ -1083,7 +1083,7 @@ body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; 
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796487807";</script>
+<script>window.__BUILD__="1796489867";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2275,7 +2275,7 @@ function mpHidePage() {
   const f = $('#mushafFrame') || $('#mushafPage');
   if (f) f.classList.add('mp-measuring');
   clearTimeout(mpRevealTimer);
-  mpRevealTimer = setTimeout(mpRevealPage, 2500);
+  mpRevealTimer = setTimeout(() => { try { layoutMushafPage(); } catch (e) {} mpRevealPage(); }, 2500);
 }
 function mpRevealPage() {
   clearTimeout(mpRevealTimer);
