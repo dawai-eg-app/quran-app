@@ -1,4 +1,4 @@
-const CACHE = 'mushafi-v9';
+const CACHE = 'mushafi-v10';
 const SHELL = [
   './',
   'index.html',
