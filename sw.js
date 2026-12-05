@@ -1,4 +1,4 @@
-const CACHE = 'mushafi-v11';
+const CACHE = 'mushafi-v12';
 const SHELL = ['icons/icon-192.png', 'icons/icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
