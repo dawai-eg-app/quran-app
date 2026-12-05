@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>مصحفي — المصحف والترديد</title>
@@ -13,7 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="مصحفي">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <style>
 @font-face {
   font-family: 'Uthmanic Hafs';
@@ -1057,7 +1057,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796490737";</script>
+<script>window.__BUILD__="1796491422";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2695,8 +2695,21 @@ async function init() {
     openSurah(fa[0], fa[1], { top: true });
   }
   if ('serviceWorker' in navigator) {
-    try { if (navigator.serviceWorker) { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {}); } } catch (e) {}
-    try { if (window.caches) { caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {}); } } catch (e) {}
+    // نسخة جديدة من الـSW بتاخد مكان القديمة: الصفحة بتعيد تحميل نفسها مرة واحدة بس
+    let swReloading = false;
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloading) return;
+        swReloading = true;
+        location.reload();
+      });
+    }
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(reg => {
+      const upd = () => { try { reg.update(); } catch (e) {} };
+      setTimeout(upd, 5000);
+      setInterval(upd, 15 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) upd(); });
+    }).catch(() => {});
   }
 }
 

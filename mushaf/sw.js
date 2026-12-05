@@ -1,0 +1,81 @@
+const VERSION = '1796491422';
+const CACHE = 'mushaf-' + VERSION;
+const SCOPE = self.registration.scope;
+
+// الصفحة الأساسية + الملفات الثابتة + البيانات (عشان المصحف والتفسير يشتغلوا أوفلاين)
+const SHELL = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+const DATA = ['data.json', 'tafsir.json', 'azkar.json', 'topics.json'];
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    const urls = SHELL.concat(DATA);
+    await Promise.allSettled(urls.map(u => c.add(new Request(u, { cache: 'reload' }))));
+    await self.skipWaiting();
+  })());
+});
+
+// أي نسخة جديدة تمسك: امسح كل الكاشات القديمة (بما فيها mushafi-* القديمة) واستلم الصفحات المفتوحة
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+function inScope(url) {
+  return url.origin === location.origin && url.pathname.indexOf(new URL(SCOPE).pathname) === 0;
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (!inScope(url)) return;   // ما يتدخلش في mushaf2 ولا أي مسار تاني
+
+  const isPage = req.mode === 'navigate' || /\/$/.test(url.pathname) || /\.html$/.test(url.pathname);
+
+  if (isPage) {
+    // الصفحة: من الشبكة الأول، ولو مفيش نت نرجّع النسخة المتخزنة
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) {
+          const c = await caches.open(CACHE);
+          c.put('index.html', res.clone()).catch(() => {});
+        }
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req, { ignoreSearch: true }) || await caches.match('index.html');
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  // البيانات والصور: من الكاش الأول، وتحديث في الخلفية
+  e.respondWith((async () => {
+    const hit = await caches.match(req, { ignoreSearch: true });
+    if (hit) {
+      fetch(req).then(res => {
+        if (res && res.ok) caches.open(CACHE).then(c => c.put(req, res.clone())).catch(() => {});
+      }).catch(() => {});
+      return hit;
+    }
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) {
+        const c = await caches.open(CACHE);
+        c.put(req, res.clone()).catch(() => {});
+      }
+      return res;
+    } catch (err) {
+      const fb = await caches.match('index.html');
+      if (fb) return fb;
+      throw err;
+    }
+  })());
+});
