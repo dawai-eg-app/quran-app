@@ -843,7 +843,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796429639";</script>
+<script>window.__BUILD__="1796429726";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2318,8 +2318,8 @@ function drawMap() {
   canvas.style.height = totalH + 'px';
 
   if (!mapState.ready) {
-    const fit = Math.min(1, (wrapW - 16) / totalW);
-    mapState.scale = Math.max(0.7, fit);
+    const fit = Math.min(1, (wrapW - 16) / totalW, Math.max(0.62, (wrapH - 16) / totalH));
+    mapState.scale = Math.max(0.6, fit);
     mapState.x = 0;
     mapState.y = 0;
     mapState.ready = true;
