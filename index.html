@@ -734,6 +734,18 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 .mushaf-page.wide { max-width: none !important; width: max-content; }
 @media (max-width: 480px) { .mushaf-page { padding-left: 6px; padding-right: 6px; margin-left: auto; margin-right: auto; border-width: 2px; } }
 
+/* ===== اختبر حفظك ===== */
+.hifz-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 0 0 10px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  position: sticky; top: 0; z-index: 3;
+}
+.hifz-count { font-size: 13px; color: var(--muted); margin-inline-end: auto; }
+body.hifz-on .ayah.hifz:not(.revealed) .ayah-text { filter: blur(8px); opacity: .45; user-select: none; -webkit-user-select: none; }
+body.hifz-on .ayah.hifz:not(.revealed) .ayah-tools { visibility: hidden; }
+body.hifz-on .ayah.hifz { cursor: pointer; }
+body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
+
 </style>
 </head>
 <body class="theme-light">
@@ -897,6 +909,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
     <div class="reader-title"><h2 id="surahTitle">—</h2><span id="surahSub"></span></div>
     <div class="reader-actions">
       <button class="icon-btn mode-btn" id="pageModeBtn" aria-label="وضع صفحة المصحف" title="وضع صفحة المصحف">صفحة</button>
+      <button class="icon-btn" id="hifzBtn" aria-label="اختبر حفظك" title="اختبر حفظك">حفظ</button>
       <button class="icon-btn" id="jumpBtn" aria-label="انتقال إلى آية" title="انتقال إلى آية">#</button>
       <button class="icon-btn" id="settingsBtn" aria-label="إعدادات القراءة" title="إعدادات القراءة">أ</button>
       <button class="icon-btn" id="themeBtnReader" aria-label="الوضع الليلي" title="الوضع الليلي">🌙</button>
@@ -907,6 +920,12 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
   <main id="readerBody" class="reader-body">
     <div id="basmalaLine" class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div id="hifzBar" class="hifz-bar hidden">
+      <span id="hifzCount" class="hifz-count">الآية ١</span>
+      <button type="button" class="mini" id="hifzReveal">ورّيني</button>
+      <button type="button" class="mini" id="hifzNext">اللي بعدها</button>
+      <button type="button" class="mini" id="hifzEnd">خلصت</button>
+    </div>
     <div id="pageNav" class="page-nav hidden">
       <button type="button" class="pg-btn" id="pagePrev">› السابقة</button>
       <span id="pageLabel" class="pg-label"></span>
@@ -970,6 +989,22 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
   <button type="button" class="ghost" id="closeRepeatBtn">إلغاء</button>
 </div>
 
+<div id="hifzSheet" class="sheet hidden" role="dialog" aria-label="اختبر حفظك">
+  <div class="sheet-handle"></div>
+  <h3 class="sheet-title">اختبر حفظك</h3>
+  <p class="muted">اختار الآيات اللي عايز تختبر حفظها، والآيات هتتخفي — دوس على الآية عشان تظهرها.</p>
+  <div class="range-row">
+    <div class="field"><label for="hifzFrom">من آية</label>
+      <div class="numfield"><button type="button" data-step="-1" data-target="hifzFrom">−</button><input id="hifzFrom" type="number" inputmode="numeric" min="1" step="1"><button type="button" data-step="1" data-target="hifzFrom">+</button></div>
+    </div>
+    <div class="field"><label for="hifzTo">إلى آية</label>
+      <div class="numfield"><button type="button" data-step="-1" data-target="hifzTo">−</button><input id="hifzTo" type="number" inputmode="numeric" min="1" step="1"><button type="button" data-step="1" data-target="hifzTo">+</button></div>
+    </div>
+  </div>
+  <button type="button" class="primary" id="startHifzBtn">ابدأ الاختبار</button>
+  <button type="button" class="ghost" id="closeHifzBtn">إلغاء</button>
+</div>
+
 <div id="reciterSheet" class="sheet hidden" role="dialog" aria-label="اختيار القارئ">
   <div class="sheet-handle"></div>
   <h3 class="sheet-title">القارئ</h3>
@@ -1015,7 +1050,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796469070";</script>
+<script>window.__BUILD__="1796469342";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1088,6 +1123,7 @@ const state = {
   surah: 1,
   ayah: 1,
   pageMode: store.get('pageMode', false),
+  hifz: null,
   bigPage: store.get('bigPage', false),
   page: 1,
   selected: 1,
@@ -1202,6 +1238,51 @@ function renderContinue() {
 }
 
 /* ================= القراءة ================= */
+/* ================= اختبر حفظك ================= */
+function startHifz(from, to) {
+  const s = currentSurah();
+  from = Math.min(Math.max(1, from | 0), s.ayahs.length);
+  to = Math.min(Math.max(from, to | 0), s.ayahs.length);
+  state.hifz = { from: from, to: to, cur: from };
+  if (state.hide) { state.hide = false; store.set('hide', false); applyHide(); }
+  document.body.classList.add('hifz-on');
+  $$('.ayah').forEach(el => {
+    const n = +el.dataset.n;
+    const inRange = n >= from && n <= to;
+    el.classList.toggle('hifz', inRange);
+    el.classList.remove('revealed');
+  });
+  $('#hifzBar').classList.remove('hidden');
+  updateHifzBar();
+  const el = $('#a' + from);
+  if (el) el.scrollIntoView({ block: 'center' });
+  toast('الآيات اتخفت — دوس على الآية عشان تظهرها');
+}
+function updateHifzBar() {
+  if (!state.hifz) return;
+  $('#hifzCount').textContent = 'الآية ' + ar(state.hifz.cur) + ' لـ ' + ar(state.hifz.to);
+}
+function revealHifz(n) {
+  const el = $('#a' + n);
+  if (el) el.classList.add('revealed');
+}
+function nextHifz() {
+  if (!state.hifz) return;
+  const n = Math.min(state.hifz.to, state.hifz.cur + 1);
+  state.hifz.cur = n;
+  revealHifz(n);
+  updateHifzBar();
+  const el = $('#a' + n);
+  if (el) el.scrollIntoView({ block: 'center' });
+}
+function endHifz() {
+  state.hifz = null;
+  document.body.classList.remove('hifz-on');
+  $$('.ayah').forEach(el => { el.classList.remove('hifz'); el.classList.remove('revealed'); });
+  const bar = $('#hifzBar');
+  if (bar) bar.classList.add('hidden');
+}
+
 function currentSurah() { return DATA.quran.surahs[state.surah - 1]; }
 function currentReciter() {
   return DATA.reciters.find(r => r.id === state.reciterId) || DATA.reciters[0];
@@ -1776,6 +1857,35 @@ function bind() {
     $$('.ayah').forEach(el => el.classList.remove('revealed'));
     if (state.hide) toast('الآيات اتخفت — اضغط على الآية عشان تظهرها');
   });
+  // اختبر حفظك
+  $('#hifzBtn').addEventListener('click', () => {
+    const s = currentSurah();
+    const start = state.selected || 1;
+    $('#hifzFrom').max = s.ayahs.length; $('#hifzTo').max = s.ayahs.length;
+    $('#hifzFrom').value = start;
+    $('#hifzTo').value = Math.min(s.ayahs.length, start + 2);
+    openSheet('#hifzSheet');
+  });
+  $('#closeHifzBtn').addEventListener('click', () => closeSheet('#hifzSheet'));
+  $('#startHifzBtn').addEventListener('click', () => {
+    const from = +$('#hifzFrom').value || 1;
+    const to = +$('#hifzTo').value || from;
+    closeSheet('#hifzSheet');
+    if (state.pageMode) { setPageMode(false); openSurah(state.surah, from, { top: true }); }
+    setTimeout(() => startHifz(from, to), 80);
+  });
+  $('#hifzReveal').addEventListener('click', () => { if (state.hifz) revealHifz(state.hifz.cur); });
+  $('#hifzNext').addEventListener('click', nextHifz);
+  $('#hifzEnd').addEventListener('click', () => { endHifz(); toast('خلصت الاختبار'); });
+  $('#ayahsWrap').addEventListener('click', e => {
+    if (!state.hifz) return;
+    const el = e.target.closest('.ayah');
+    if (!el || !el.classList.contains('hifz')) return;
+    el.classList.add('revealed');
+    const n = +el.dataset.n;
+    if (n > state.hifz.cur) { state.hifz.cur = n; updateHifzBar(); }
+  }, true);
+
   $('#repeatBtn').addEventListener('click', () => {
     if (player.mode === 'repeat') { stopAll(); toast('الترديد وقف'); return; }
     openRepeatSheet();
