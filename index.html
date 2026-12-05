@@ -853,7 +853,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796449174";</script>
+<script>window.__BUILD__="1796449295";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2444,7 +2444,7 @@ async function init() {
   renderContinue();
   loadPrayers(false);
   renderReciters();
-  var srcBox = document.querySelector('#home');
+  var srcBox = document.querySelector('#tabMushaf') || document.querySelector('#home');
   if (srcBox && !document.querySelector('.rights-card')) {
     var lic = (DATA.license && DATA.license.notice) || '';
     srcBox.insertAdjacentHTML('beforeend',
