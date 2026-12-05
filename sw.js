@@ -1,4 +1,4 @@
-const CACHE = 'mushafi-v8';
+const CACHE = 'mushafi-v9';
 const SHELL = [
   './',
   'index.html',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
   const isDoc = e.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/');
   if (isData || isDoc) {
     e.respondWith(
-      fetch(e.request).then(res => {
+      fetch(e.request, { cache: 'no-store' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         return res;
