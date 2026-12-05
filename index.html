@@ -752,6 +752,10 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
   transform-origin: top center; will-change: transform; }
 .mushaf-frame.big { overflow: visible; justify-content: flex-start; }
 
+/* صندوق التصميم الثابت: هامش داخلي وبرواز واضح، ومش بيتأثر بميديا الموبايل لأنه بيتحجّم كوحدة */
+.mushaf-page { padding: 22px 24px 28px !important; border-width: 5px !important; }
+.mushaf-frame { overflow: hidden; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -1056,7 +1060,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796472115";</script>
+<script>window.__BUILD__="1796472445";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2276,11 +2280,19 @@ function layoutMushafPage() {
     r.style.cssText = old;
     if (w > maxNat) maxNat = w;
   });
-  let fs = Math.floor((innerW / maxNat * REF * 0.99) * 10) / 10;
+  let fs = Math.floor((innerW / maxNat * REF * 0.94) * 10) / 10;
   fs = Math.max(8, Math.min(fs, 30));
   el.style.fontSize = fs.toFixed(2) + 'px';
-  for (let g = 0; g < 60; g++) {
-    if (!wordRows.some(r => r.scrollWidth > r.clientWidth + 1)) break;
+  // قياس فعلي للحروف: لو أي حرف طالع برة صندوق السطر، صغّر الخط لحد ما يدخل
+  const glyphOver = r => {
+    const rng = document.createRange();
+    rng.selectNodeContents(r);
+    const rr = rng.getBoundingClientRect();
+    const rb = r.getBoundingClientRect();
+    return rr.left < rb.left - 0.5 || rr.right > rb.right + 0.5;
+  };
+  for (let g = 0; g < 90; g++) {
+    if (!wordRows.some(r => r.scrollWidth > r.clientWidth + 1 || glyphOver(r))) break;
     fs = Math.max(6, fs * 0.96);
     el.style.fontSize = fs.toFixed(2) + 'px';
   }
