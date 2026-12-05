@@ -1007,7 +1007,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796467115";</script>
+<script>window.__BUILD__="1796467194";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2802,6 +2802,11 @@ async function init() {
   }
 
   renderLegendBar();
+  loadPart('topics').then(() => {
+    renderAyahs();
+    if (state.pageMode) renderMushafPage(state.page);
+    if (document.querySelector('#topicList .topic-card')) { renderTopicSelect(); renderTopics(); }
+  }).catch(() => {});
   buildWordIndex();
   renderKhatma();
   if (state.pageMode) {
