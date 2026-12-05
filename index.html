@@ -2247,14 +2247,19 @@ function drawMap() {
   });
   const levelKeys = Object.keys(levels).map(Number).sort((a, b) => a - b);
 
-  let y = 10;
   const rowW = {};
   levelKeys.forEach(L => {
     const row = levels[L];
-    const w = row.reduce((s, it) => s + it.w, 0) + GAPX * (row.length - 1);
-    rowW[L] = w;
+    rowW[L] = row.reduce((s, it) => s + it.w, 0) + GAPX * (row.length - 1);
+  });
+  const maxRowW = Math.max.apply(null, levelKeys.map(k => rowW[k]));
+
+  let y = 10;
+  levelKeys.forEach(L => {
+    const row = levels[L];
+    const w = rowW[L];
     const maxH = Math.max.apply(null, row.map(it => it.h));
-    let xFromRight = 10 + (Math.max.apply(null, levelKeys.map(k => rowW[k])) - w) / 2;
+    let xFromRight = 10 + (maxRowW - w) / 2;
     row.forEach(it => {
       it.x = xFromRight;
       it.y = y;
@@ -2263,7 +2268,7 @@ function drawMap() {
     y += maxH + GAPY;
   });
 
-  const totalW = Math.max.apply(null, levelKeys.map(k => rowW[k])) + 20;
+  const totalW = maxRowW + 20;
   const totalH = y + 10;
 
   nodesBox.innerHTML = '';
