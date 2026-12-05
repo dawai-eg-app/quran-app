@@ -968,7 +968,7 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796465943";</script>
+<script>window.__BUILD__="1796466146";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2036,17 +2036,21 @@ async function loadPageLayout(p) {
 
 function pageLineHtml(words) {
   let html = '';
-  let open = false, curKey = '';
-  words.forEach(([s, a, wi]) => {
-    const cnt = MP.count[s + ':' + a];
-    if (wi === 0) { html += '<span class="mp-ayah" data-s="' + s + '" data-a="' + a + '"><span class="mp-text">'; open = true; curKey = s + ':' + a; }
-    else html += ' ';
-    html += wordHtml(s, a, wi);
-    if (wi >= cnt - 1) {
-      if (open && curKey === s + ':' + a) { html += '</span><span class="mp-num">' + ar(a) + '</span></span>'; open = false; }
-    }
-  });
-  if (open) html += '</span>';
+  let i = 0;
+  while (i < words.length) {
+    const s = words[i][0], a = words[i][1];
+    let j = i;
+    while (j < words.length && words[j][0] === s && words[j][1] === a) j++;
+    const group = words.slice(i, j);
+    const cnt = MP.count[s + ':' + a] || 0;
+    const endsHere = group[group.length - 1][2] >= cnt - 1;
+    html += '<span class="mp-ayah" data-s="' + s + '" data-a="' + a + '"><span class="mp-text">';
+    group.forEach((g, k) => { if (k) html += ' '; html += wordHtml(s, a, g[2]); });
+    html += '</span>';
+    if (endsHere) html += '<span class="mp-num">' + ar(a) + '</span>';
+    html += '</span>';
+    i = j;
+  }
   return html;
 }
 
