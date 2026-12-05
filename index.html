@@ -2216,7 +2216,7 @@ function drawMap() {
   if (!nodesBox || !svg || !canvas) return;
 
   const FONT = "17px 'AmiriQuran', 'Amiri', serif";
-  const MAXW = 230;
+  const MAXW = 250;
   const LH = 29;
   const PADX = 12, PADY = 9;
   const GAPX = 18, GAPY = 62;
@@ -2272,7 +2272,8 @@ function drawMap() {
     el.className = 'map-node' + (it.n.kind === 'root' ? ' root' : it.n.kind === 'sub' ? ' sub' : '');
     el.style.width = it.w + 'px';
     el.style.top = it.y + 'px';
-    el.style.right = it.x + 'px';
+    it.lx = totalW - it.x - it.w;
+    el.style.left = it.lx + 'px';
     el.dataset.s = it.n.s;
     el.dataset.a = it.n.a;
     const glyph = it.n.icon ? MAP_ICON_GLYPH[it.n.icon] : '';
@@ -2287,13 +2288,13 @@ function drawMap() {
   map.edges.forEach(e => {
     const a = byId[e.f], b = byId[e.t];
     if (!a || !b) return;
-    const x1 = a.x + a.w / 2, y1 = a.y + a.h;
-    const x2 = b.x + b.w / 2, y2 = b.y;
+    const x1 = totalW - (a.x + a.w / 2), y1 = a.y + a.h;
+    const x2 = totalW - (b.x + b.w / 2), y2 = b.y;
     const midY = (y1 + y2) / 2;
     const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2 - 2}`;
     paths += `<path d="${d}" fill="none" stroke="rgba(15,81,50,.55)" stroke-width="1.6" marker-end="url(#mapArrow)"/>`;
     const lx = (x1 + x2) / 2, ly = midY;
-    paths += `<text x="${lx}" y="${ly - 4}" font-size="11" fill="rgba(15,81,50,.8)" text-anchor="middle" font-family="inherit">${esc(e.rel)}</text>`;
+    paths += `<text x="${lx}" y="${ly + 4}" font-size="11.5" fill="rgba(15,81,50,.9)" stroke="#fbf8f1" stroke-width="3" paint-order="stroke" text-anchor="middle" font-family="inherit">${esc(e.rel)}</text>`;
   });
   svg.innerHTML = `<defs><marker id="mapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(15,81,50,.65)"/></marker></defs>` + paths;
   svg.setAttribute('width', totalW);
