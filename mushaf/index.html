@@ -771,6 +771,17 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 .taf-tabs button { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .taf-tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
+/* ===== أسباب النزول والمتشابهات ===== */
+.ayah-tools { flex-wrap: wrap; }
+.sabab-item + .sabab-item { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.sabab-book { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+.sabab-text { font-size: 15px; line-height: 2.05; white-space: pre-line; }
+.sim-item + .sim-item { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.sim-note { font-size: 13px; line-height: 1.9; color: var(--accent); margin-bottom: 6px; }
+.sim-ayah { display: block; width: 100%; text-align: right; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font: inherit; color: var(--text); cursor: pointer; }
+.sim-t { display: block; font-family: var(--quran-font); font-size: 19px; line-height: 2.1; }
+.sim-m { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -1078,7 +1089,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796493940";</script>
+<script>window.__BUILD__="1796494119";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1111,6 +1122,76 @@ function toast(msg, ms = 2200) {
 
 /* ================= البيانات ================= */
 const DATA = { quran: null, tafsir: null, tafsir2: null, reciters: [], azkar: null, pages: null, maps: null, license: null, topics: null };
+
+/* ===== أسباب النزول والمتشابهات ===== */
+const ASBAB_BOOKS = { w: 'أسباب نزول القرآن — الواحدي', m: 'المحرر في أسباب نزول القرآن' };
+function hasLink(kind, key) {
+  if (!DATA.links) return false;
+  if (kind === 'sabab') {
+    const b = DATA.links.asbab || {};
+    return (b.w || []).indexOf(key) >= 0 || (b.m || []).indexOf(key) >= 0;
+  }
+  return (DATA.links.sim || []).indexOf(key) >= 0;
+}
+function linkBtns(s, n) {
+  const key = s + ':' + n;
+  let out = '';
+  if (hasLink('sabab', key)) out += '<button type="button" class="mini" data-sabab="' + n + '">سبب النزول</button>';
+  if (hasLink('sim', key)) out += '<button type="button" class="mini" data-sim="' + n + '">متشابهات</button>';
+  return out;
+}
+function applyLinkButtons() {
+  const wrap = $('#ayahsWrap');
+  if (!wrap || !DATA.links) return;
+  wrap.querySelectorAll('.ayah').forEach(el => {
+    const tools = el.querySelector('.ayah-tools');
+    if (!tools || tools.querySelector('[data-sabab]') || tools.querySelector('[data-sim]')) return;
+    tools.insertAdjacentHTML('beforeend', linkBtns(state.surah, +el.dataset.n));
+  });
+}
+function ensureLinks() {
+  if (DATA.links) { applyLinkButtons(); return; }
+  loadPart('links').then(applyLinkButtons).catch(() => {});
+}
+async function showSabab(box, s, a) {
+  const key = s + ':' + a;
+  const idx = (DATA.links && DATA.links.asbab) || {};
+  const have = Object.keys(ASBAB_BOOKS).filter(k => (idx[k] || []).indexOf(key) >= 0);
+  box.innerHTML = '<div class="taf-body">بيحمّل سبب النزول…</div>';
+  let html = '';
+  for (const k of have) {
+    const part = 'asbab-' + k;
+    try { await loadPart(part); } catch (e) { html += '<div class="sabab-item"><div class="sabab-book">' + ASBAB_BOOKS[k] + '</div><div class="sabab-text">مش قادر يحمّل الكتاب ده — اتأكد من النت</div></div>'; continue; }
+    const arr = ((DATA[part] || {}).ayat || {})[key] || [];
+    if (arr.length) {
+      html += '<div class="sabab-item"><div class="sabab-book">' + esc(ASBAB_BOOKS[k]) + '</div><div class="sabab-text">' + esc(arr.join('\n\n')) + '</div></div>';
+    }
+  }
+  box.innerHTML = html || '<div class="taf-body">مفيش سبب نزول منقول للآية دي</div>';
+}
+async function showSim(box, s, a) {
+  const key = s + ':' + a;
+  box.innerHTML = '<div class="taf-body">بيحمّل المتشابهات…</div>';
+  try { await loadPart('similar'); } catch (e) { box.innerHTML = '<div class="taf-body">مش قادر يحمّل المتشابهات — اتأكد من النت</div>'; return; }
+  const links = (DATA.similar || {})[key] || [];
+  if (!links.length) { box.innerHTML = '<div class="taf-body">مفيش متشابهات مسجلة للآية دي</div>'; return; }
+  let html = '';
+  links.forEach(l => {
+    html += '<div class="sim-item">';
+    if (l.note) html += '<div class="sim-note">' + esc(l.note) + '</div>';
+    (l.refs || []).forEach(ref => {
+      const p = ref.split(':'), rs = +p[0], ra = +p[1];
+      const su = DATA.quran.surahs[rs - 1];
+      const segs = (su && su.ayahs[ra - 1]) || [];
+      const txt = segs.map(x => x[1]).join('');
+      html += '<button type="button" class="sim-ayah" data-gos="' + rs + '" data-goa="' + ra + '">' +
+        '<span class="sim-t">' + esc(txt) + '</span>' +
+        '<span class="sim-m">' + esc(su ? su.name : '') + ' · ' + ar(rs) + ':' + ar(ra) + '</span></button>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -1448,12 +1529,15 @@ function renderAyahs() {
     const tk = topicIndexFor(s.n, n);
     frag.push(`<div class="ayah${tk >= 0 ? ' tp-' + tk : ''}" id="a${n}" data-n="${n}">
       <p class="ayah-text">${body}<span class="ayah-num">${ar(n)}</span></p>
-      <div class="ayah-tools"><button type="button" class="mini" data-tafsir="${n}">تفسير</button></div>
+      <div class="ayah-tools"><button type="button" class="mini" data-tafsir="${n}">تفسير</button>${linkBtns(s.n, n)}</div>
       <div class="tafsir hidden" id="t${n}"></div>
+      <div class="tafsir hidden" id="b${n}"></div>
+      <div class="tafsir hidden" id="m${n}"></div>
     </div>`);
   });
   wrap.innerHTML = frag.join('');
   wrap.classList.toggle('hide-on-wrap', state.hide);
+  ensureLinks();
 }
 
 function renderSurahNav() {
@@ -1929,6 +2013,34 @@ function bind() {
       fillTafsir(box);
       return;
     }
+    const sb = e.target.closest('[data-sabab]');
+    if (sb) {
+      const n = +sb.dataset.sabab, box = $('#b' + n);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        sb.textContent = 'إخفاء السبب';
+        await showSabab(box, state.surah, n);
+      } else {
+        box.classList.add('hidden');
+        sb.textContent = 'سبب النزول';
+      }
+      return;
+    }
+    const smb = e.target.closest('[data-sim]');
+    if (smb) {
+      const n = +smb.dataset.sim, box = $('#m' + n);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        smb.textContent = 'إخفاء المتشابهات';
+        await showSim(box, state.surah, n);
+      } else {
+        box.classList.add('hidden');
+        smb.textContent = 'متشابهات';
+      }
+      return;
+    }
+    const go = e.target.closest('[data-gos]');
+    if (go) { openSurah(+go.dataset.gos, +go.dataset.goa); return; }
     const taf = e.target.closest('[data-tafsir]');
     if (taf) {
       const n = +taf.dataset.tafsir;
