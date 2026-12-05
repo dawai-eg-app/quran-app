@@ -1011,7 +1011,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796467845";</script>
+<script>window.__BUILD__="1796467938";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2146,7 +2146,7 @@ function fitPageLines() {
     if (w > maxNat) maxNat = w;
   });
   let fs = Math.floor((innerW / maxNat * REF * 0.985) * 10) / 10;
-  fs = Math.max(7, Math.min(fs, 30));
+  fs = Math.max(7, Math.min(fs, 20));
   el.style.fontSize = fs.toFixed(2) + 'px';
   heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
   body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
@@ -2155,8 +2155,16 @@ function fitPageLines() {
     const hs = getComputedStyle(h);
     headH += h.getBoundingClientRect().height + (parseFloat(hs.marginTop) || 0) + (parseFloat(hs.marginBottom) || 0);
   });
-  const slot = Math.max(12, (innerH - headH) / Math.max(1, body.length));
+  const slotFill = Math.max(12, (innerH - headH) / Math.max(1, body.length));
+  const slotNeed = fs * 1.95;
+  const slot = Math.max(slotFill, slotNeed);
+  if (slotNeed > slotFill) {
+    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 12;
+    el.style.height = Math.ceil(headH + slot * body.length + padV) + 'px';
+    el.style.marginTop = '8px'; el.style.marginBottom = '18px';
+  }
   body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; });
+  el.dataset.fit = fs.toFixed(1);
   el.dataset.fs = fs.toFixed(1);
   if (state.bigPage) { el.style.fontSize = Math.max(fs, 15).toFixed(2) + 'px'; }
 }
