@@ -1000,7 +1000,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796466959";</script>
+<script>window.__BUILD__="1796467021";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2144,7 +2144,10 @@ function fitPageLines() {
   if (wordRows.length >= 13) pageBaseFs = fs; else fs = Math.min(fs, pageBaseFs);
   apply(fs);
   let headH = 0;
-  heads.forEach(h => { headH += h.getBoundingClientRect().height; });
+  heads.forEach(h => {
+    const hs = getComputedStyle(h);
+    headH += h.getBoundingClientRect().height + (parseFloat(hs.marginTop) || 0) + (parseFloat(hs.marginBottom) || 0);
+  });
   const slot = Math.max(12, (innerH - headH) / Math.max(1, body.length));
   body.forEach(r => {
     r.style.height = slot.toFixed(1) + 'px';
