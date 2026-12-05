@@ -282,7 +282,8 @@ body { transition: background .2s ease, color .2s ease; }
 .ayah.selected { border-color: var(--accent); }
 .ayah-text {
   font-family: var(--quran-font); font-size: var(--quran-size);
-  line-height: 2.05; margin: 0; text-align: justify; text-align-last: right;
+  line-height: 2.05; margin: 0; text-align: right; text-align-last: auto;
+  word-spacing: normal; letter-spacing: 0; text-wrap: pretty;
   transition: filter .2s ease, opacity .2s ease;
 }
 .ayah-num {
@@ -956,7 +957,7 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796451271";</script>
+<script>window.__BUILD__="1796451534";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
