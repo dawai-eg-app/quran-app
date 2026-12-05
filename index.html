@@ -2317,8 +2317,8 @@ function drawMap() {
   canvas.style.height = totalH + 'px';
 
   if (!mapState.ready) {
-    const fit = Math.min(1, (wrapW - 12) / totalW, (wrapH - 12) / totalH);
-    mapState.scale = Math.max(0.45, fit);
+    const fit = Math.min(1, (wrapW - 16) / totalW);
+    mapState.scale = Math.max(0.7, fit);
     mapState.x = 0;
     mapState.y = 0;
     mapState.ready = true;
