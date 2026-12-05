@@ -843,7 +843,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796439067";</script>
+<script>window.__BUILD__="1796439146";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -870,7 +870,7 @@ function toast(msg, ms = 2200) {
 }
 
 /* ================= البيانات ================= */
-const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null, maps: null };
+const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null, maps: null, license: null };
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -888,6 +888,7 @@ async function loadData() {
   DATA.azkar = b.azkar;
   DATA.pages = b.pages;
   DATA.maps = b.maps;
+  DATA.license = b.license;
 }
 
 /* ================= الحالة ================= */
