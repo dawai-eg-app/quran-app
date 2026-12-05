@@ -541,6 +541,36 @@ body.theme-dark #khatmaBarFill { background: #8fd0ae; }
 .khatma-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .khatma-actions .mini { flex: 1 1 auto; }
 
+
+/* ===== خرائط الآيات ===== */
+.maps-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 14px 4px; }
+.maps-head select { font-family: inherit; font-size: 13px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(0,0,0,.15); background: transparent; color: inherit; }
+.map-tools { display: flex; gap: 8px; margin: 8px 14px; }
+.map-wrap {
+  position: relative; overflow: hidden; height: 62vh; margin: 0 14px;
+  border: 1px solid rgba(0,0,0,.1); border-radius: 14px; background: rgba(0,0,0,.02);
+  touch-action: none; cursor: grab;
+}
+body.theme-dark .map-wrap { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
+.map-canvas { position: absolute; top: 0; right: 0; transform-origin: top right; will-change: transform; }
+.map-edges { position: absolute; top: 0; right: 0; overflow: visible; pointer-events: none; }
+.map-nodes { position: absolute; top: 0; right: 0; }
+.map-node {
+  position: absolute; box-sizing: border-box; padding: 8px 10px; border-radius: 12px;
+  border: 1px solid rgba(15,81,50,.35); background: #fff; color: #10231c;
+  font-family: 'AmiriQuran', 'Amiri', serif; font-size: 17px; line-height: 1.7;
+  text-align: center; cursor: pointer; user-select: none;
+}
+body.theme-dark .map-node { background: #16211d; color: #e6f2ec; border-color: rgba(143,208,174,.35); }
+.map-node.root { border-width: 2px; background: rgba(15,81,50,.08); }
+body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
+.map-node.sub { border-style: dashed; }
+.map-node.playing { box-shadow: 0 0 0 2px #0f5132 inset; }
+.mn-icons { font-size: 13px; line-height: 1.2; margin-top: 2px; }
+.mn-rel { font-size: 11px; opacity: .7; font-family: inherit; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 14px 0; font-size: 12px; opacity: .85; }
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -631,6 +661,27 @@ body.theme-dark #khatmaBarFill { background: #8fd0ae; }
     </div>
   </div>
 
+  <div id="tabMaps" class="tab-panel hidden">
+    <div class="maps-head">
+      <h3>خرائط الآيات</h3>
+      <select id="mapSelect" aria-label="اختيار الخريطة"></select>
+    </div>
+    <p class="muted" id="mapSub"></p>
+    <div class="map-tools">
+      <button class="mini" id="mapZoomIn">تكبير +</button>
+      <button class="mini" id="mapZoomOut">تصغير −</button>
+      <button class="mini" id="mapReset">رجّع مكانها</button>
+    </div>
+    <div id="mapWrap" class="map-wrap">
+      <div id="mapCanvas" class="map-canvas">
+        <svg id="mapEdges" class="map-edges"></svg>
+        <div id="mapNodes" class="map-nodes"></div>
+      </div>
+    </div>
+    <div class="map-legend" id="mapLegend"></div>
+    <p class="hint">اسحب بإصبعك لتحريك الخريطة، وكبّر بإصبعين أو بالأزرار. العلاقات المرسومة هي اللي واضحة من نص الآيات نفسها.</p>
+  </div>
+
   <div id="tabSabha" class="tab-panel hidden">
     <div class="card sabha-card">
       <h3>السبحة</h3>
@@ -664,6 +715,7 @@ body.theme-dark #khatmaBarFill { background: #8fd0ae; }
     <button class="nav-btn" data-tab="prayer"><span>🕌</span>المواقيت</button>
     <button class="nav-btn" data-tab="azkar"><span>📿</span>الأذكار</button>
     <button class="nav-btn" data-tab="sabha"><span>✦</span>السبحة</button>
+    <button class="nav-btn" data-tab="maps"><span>🗺️</span>الخرائط</button>
   </nav>
 </section>
 
@@ -817,7 +869,7 @@ function toast(msg, ms = 2200) {
 }
 
 /* ================= البيانات ================= */
-const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null };
+const DATA = { quran: null, tafsir: null, reciters: [], azkar: null, pages: null, maps: null };
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-store' });
@@ -834,6 +886,7 @@ async function loadData() {
   DATA.reciters = b.reciters.reciters;
   DATA.azkar = b.azkar;
   DATA.pages = b.pages;
+  DATA.maps = b.maps;
 }
 
 /* ================= الحالة ================= */
@@ -1413,9 +1466,11 @@ function switchTab(tab) {
   $('#tabPrayer').classList.toggle('hidden', tab !== 'prayer');
   $('#tabAzkar').classList.toggle('hidden', tab !== 'azkar');
   $('#tabSabha').classList.toggle('hidden', tab !== 'sabha');
+  $('#tabMaps').classList.toggle('hidden', tab !== 'maps');
   if (tab === 'prayer') loadPrayers(false);
   if (tab === 'azkar') renderAzkar();
   if (tab === 'sabha') renderSabha();
+  if (tab === 'maps') openMaps();
 }
 
 function savePos() {
@@ -1654,6 +1709,17 @@ function bind() {
     renderAzkar();
     if (left === 0) toast('تم ✓');
   });
+  // الخرائط
+  bindMapPanZoom();
+  $('#mapSelect').addEventListener('change', e => {
+    mapState.id = e.target.value;
+    mapState.ready = false;
+    drawMap();
+  });
+  $('#mapZoomIn').addEventListener('click', () => mapZoom(1.18));
+  $('#mapZoomOut').addEventListener('click', () => mapZoom(0.85));
+  $('#mapReset').addEventListener('click', () => { mapState.scale = 1; mapState.x = 0; mapState.y = 0; applyMapTransform(); });
+
   // السبحة
   $('#tabSabha').addEventListener('click', e => {
     const b = e.target.closest('.sabha-btn');
@@ -2094,6 +2160,234 @@ function openKhatmaPage() {
   $('#surahNav').classList.add('hidden');
   $('#basmalaLine').classList.add('hidden');
   renderMushafPage(page);
+}
+
+/* ================= خرائط الآيات ================= */
+const MAP_ICON_GLYPH = { check: '✓', wrong: '✗', forbid: '⊘', mosque: '🕌', jannah: '🌿', nar: '🔥', mizan: '⚖' };
+const MAP_ICON_NAME = { check: 'صح', wrong: 'خطأ', forbid: 'ممنوع', mosque: 'مسجد', jannah: 'جنة', nar: 'نار', mizan: 'ميزان' };
+const MAP_REL_NAMES = ['تسلسل', 'تفصيل', 'عطف', 'سبب', 'نتيجة', 'شرط', 'استفهام'];
+const mapState = { id: null, scale: 1, x: 0, y: 0, ready: false };
+const mapAudio = new Audio();
+
+function mapText(s, a, f, t) {
+  const ws = wordsOf(s, a);
+  const parts = [];
+  for (let i = f - 1; i <= t - 1 && i < ws.length; i++) parts.push(ws[i].map(x => x[1]).join(''));
+  return parts.join(' ');
+}
+
+function renderMapList() {
+  const sel = $('#mapSelect');
+  if (!sel || !DATA.maps || !DATA.maps.maps) return;
+  sel.innerHTML = DATA.maps.maps.map(m => `<option value="${m.id}">${esc(m.title)}</option>`).join('');
+  if (!mapState.id) mapState.id = DATA.maps.maps[0].id;
+  sel.value = mapState.id;
+}
+
+function currentMap() {
+  const list = (DATA.maps && DATA.maps.maps) || [];
+  return list.find(m => m.id === mapState.id) || list[0];
+}
+
+const mapMeasure = document.createElement('canvas').getContext('2d');
+function mapWrapText(text, maxW, font) {
+  mapMeasure.font = font;
+  const words = text.split(' ');
+  const lines = [];
+  let cur = '';
+  words.forEach(w => {
+    const t = cur ? cur + ' ' + w : w;
+    if (mapMeasure.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = t;
+  });
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function drawMap() {
+  const map = currentMap();
+  if (!map) return;
+  const sub = $('#mapSub');
+  if (sub) sub.textContent = map.subtitle || '';
+
+  const nodesBox = $('#mapNodes');
+  const svg = $('#mapEdges');
+  const canvas = $('#mapCanvas');
+  if (!nodesBox || !svg || !canvas) return;
+
+  const FONT = "17px 'AmiriQuran', 'Amiri', serif";
+  const MAXW = 230;
+  const LH = 29;
+  const PADX = 12, PADY = 9;
+  const GAPX = 18, GAPY = 62;
+
+  const items = map.nodes.map(n => {
+    const text = mapText(n.s, n.a, n.f, n.t);
+    const lines = mapWrapText(text, MAXW, FONT);
+    const w = Math.min(MAXW, Math.max(80, Math.max.apply(null, lines.map(l => { mapMeasure.font = FONT; return mapMeasure.measureText(l).width; }))) ) + PADX * 2;
+    const h = lines.length * LH + PADY * 2 + (n.icon ? 20 : 0);
+    return { n: n, text: text, lines: lines, w: Math.ceil(w), h: Math.ceil(h) };
+  });
+  const byId = {};
+  items.forEach(it => { byId[it.n.id] = it; });
+
+  // مستويات
+  const level = {};
+  items.forEach(it => { level[it.n.id] = 0; });
+  for (let pass = 0; pass < items.length; pass++) {
+    map.edges.forEach(e => {
+      if (!byId[e.f] || !byId[e.t]) return;
+      level[e.t] = Math.max(level[e.t], level[e.f] + 1);
+    });
+  }
+  const levels = {};
+  items.forEach(it => {
+    const L = level[it.n.id];
+    (levels[L] = levels[L] || []).push(it);
+  });
+  const levelKeys = Object.keys(levels).map(Number).sort((a, b) => a - b);
+
+  let y = 10;
+  const rowW = {};
+  levelKeys.forEach(L => {
+    const row = levels[L];
+    const w = row.reduce((s, it) => s + it.w, 0) + GAPX * (row.length - 1);
+    rowW[L] = w;
+    const maxH = Math.max.apply(null, row.map(it => it.h));
+    let xFromRight = 10 + (Math.max.apply(null, levelKeys.map(k => rowW[k])) - w) / 2;
+    row.forEach(it => {
+      it.x = xFromRight;
+      it.y = y;
+      xFromRight += it.w + GAPX;
+    });
+    y += maxH + GAPY;
+  });
+
+  const totalW = Math.max.apply(null, levelKeys.map(k => rowW[k])) + 20;
+  const totalH = y + 10;
+
+  nodesBox.innerHTML = '';
+  items.forEach(it => {
+    const el = document.createElement('div');
+    el.className = 'map-node' + (it.n.kind === 'root' ? ' root' : it.n.kind === 'sub' ? ' sub' : '');
+    el.style.width = it.w + 'px';
+    el.style.top = it.y + 'px';
+    el.style.right = it.x + 'px';
+    el.dataset.s = it.n.s;
+    el.dataset.a = it.n.a;
+    const glyph = it.n.icon ? MAP_ICON_GLYPH[it.n.icon] : '';
+    el.innerHTML = '<div class="mn-text">' + it.lines.map(l => esc(l)).join('<br>') + '</div>' +
+      (glyph ? '<div class="mn-icons" title="' + esc(MAP_ICON_NAME[it.n.icon] || '') + '">' + glyph + '</div>' : '');
+    nodesBox.appendChild(el);
+    it.el = el;
+  });
+
+  // الأسهم
+  let paths = '';
+  map.edges.forEach(e => {
+    const a = byId[e.f], b = byId[e.t];
+    if (!a || !b) return;
+    const x1 = a.x + a.w / 2, y1 = a.y + a.h;
+    const x2 = b.x + b.w / 2, y2 = b.y;
+    const midY = (y1 + y2) / 2;
+    const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2 - 2}`;
+    paths += `<path d="${d}" fill="none" stroke="rgba(15,81,50,.55)" stroke-width="1.6" marker-end="url(#mapArrow)"/>`;
+    const lx = (x1 + x2) / 2, ly = midY;
+    paths += `<text x="${lx}" y="${ly - 4}" font-size="11" fill="rgba(15,81,50,.8)" text-anchor="middle" font-family="inherit">${esc(e.rel)}</text>`;
+  });
+  svg.innerHTML = `<defs><marker id="mapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(15,81,50,.65)"/></marker></defs>` + paths;
+  svg.setAttribute('width', totalW);
+  svg.setAttribute('height', totalH);
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+  nodesBox.style.width = totalW + 'px';
+  nodesBox.style.height = totalH + 'px';
+  canvas.style.width = totalW + 'px';
+  canvas.style.height = totalH + 'px';
+
+  if (!mapState.ready) { mapState.scale = 1; mapState.x = 0; mapState.y = 0; mapState.ready = true; }
+  applyMapTransform();
+  renderMapLegend(map);
+}
+
+function renderMapLegend(map) {
+  const box = $('#mapLegend');
+  if (!box) return;
+  const rels = [];
+  map.edges.forEach(e => { if (rels.indexOf(e.rel) < 0) rels.push(e.rel); });
+  const icons = [];
+  map.nodes.forEach(n => { if (n.icon && icons.indexOf(n.icon) < 0) icons.push(n.icon); });
+  box.innerHTML = rels.map(r => `<span>↳ ${esc(r)}</span>`).join('') +
+    icons.map(i => `<span>${MAP_ICON_GLYPH[i]} ${esc(MAP_ICON_NAME[i] || '')}</span>`).join('');
+}
+
+function applyMapTransform() {
+  const canvas = $('#mapCanvas');
+  if (!canvas) return;
+  canvas.style.transform = `translate(${mapState.x}px, ${mapState.y}px) scale(${mapState.scale})`;
+}
+
+function mapZoom(f) {
+  mapState.scale = Math.min(2.6, Math.max(0.45, mapState.scale * f));
+  applyMapTransform();
+}
+
+function bindMapPanZoom() {
+  const wrap = $('#mapWrap');
+  if (!wrap) return;
+  let dragging = false, lastX = 0, lastY = 0, pinch = null;
+  const pts = new Map();
+  wrap.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { dragging = true; lastX = e.clientX; lastY = e.clientY; }
+    if (pts.size === 2) {
+      const p = Array.from(pts.values());
+      pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: mapState.scale };
+    }
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && pinch) {
+      const p = Array.from(pts.values());
+      const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      mapState.scale = Math.min(2.6, Math.max(0.45, pinch.s * (d / pinch.d)));
+      applyMapTransform();
+      return;
+    }
+    if (dragging) {
+      mapState.x += e.clientX - lastX;
+      mapState.y += e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      applyMapTransform();
+    }
+  });
+  const end = e => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 0) dragging = false;
+  };
+  wrap.addEventListener('pointerup', end);
+  wrap.addEventListener('pointercancel', end);
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    mapZoom(e.deltaY < 0 ? 1.08 : 0.93);
+  }, { passive: false });
+  wrap.addEventListener('click', e => {
+    const el = e.target.closest('.map-node');
+    if (!el) return;
+    $$('.map-node.playing').forEach(x => x.classList.remove('playing'));
+    el.classList.add('playing');
+    const s = +el.dataset.s, a = +el.dataset.a;
+    mapAudio.pause();
+    mapAudio.src = `https://everyayah.com/data/${currentReciter().folder}/${pad3(s)}${pad3(a)}.mp3`;
+    mapAudio.currentTime = 0;
+    mapAudio.play().catch(() => toast('الصوت مش راضي يشتغل — اتأكد من النت'));
+  });
+}
+
+function openMaps() {
+  renderMapList();
+  drawMap();
 }
 
 /* ================= البداية ================= */
