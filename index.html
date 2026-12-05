@@ -843,7 +843,7 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796429726";</script>
+<script>window.__BUILD__="1796439067";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2432,16 +2432,21 @@ async function init() {
   loadPrayers(false);
   renderReciters();
   var srcBox = document.querySelector('#home');
-  if (srcBox && !document.querySelector('.sources-line')) {
+  if (srcBox && !document.querySelector('.rights-card')) {
+    var lic = (DATA.license && DATA.license.notice) || '';
     srcBox.insertAdjacentHTML('beforeend',
-      '<div class="sources-line" style="margin:18px 14px 28px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.04);font-size:12px;line-height:2;color:#6b6b6b;text-align:right">' +
-      '<b>المصادر:</b> النص القرآني — الرسم العثماني من نسخة تنزيل (Tanzil.net) عبر quran.com وalquran.cloud. ' +
-      'تلوين التجويد — تصنيف quran.com على نفس النص. ' +
-      'تخطيط صفحات المصحف (٦٠٤ صفحة) — مشروع mushaf-layout (zonetecde) على مقاس مصحف المدينة، والنص المعروض من نفس نسخة تنزيل الموثّقة. ' +
+      '<div class="rights-card" style="margin:18px 14px 28px;padding:14px 16px;border-radius:14px;background:rgba(15,81,50,.06);border:1px solid rgba(15,81,50,.18);font-size:12.5px;line-height:1.9;text-align:right">' +
+      '<div style="font-size:14px;font-weight:700;margin-bottom:6px">حقوق نص القرآن الكريم</div>' +
+      '<div>نص القرآن الكريم في التطبيق هو نص <b>مشروع تنزيل (Tanzil Project)</b>، الرسم العثماني، بلا أي تغيير. ' +
+      'المصدر: <a href="https://tanzil.net" target="_blank" rel="noopener" style="color:#0f5132;font-weight:700;text-decoration:underline">tanzil.net</a> ' +
+      '— تابع تحديثات النص على <a href="https://tanzil.net/updates/" target="_blank" rel="noopener" style="color:#0f5132;text-decoration:underline">tanzil.net/updates</a>.</div>' +
+      '<pre dir="ltr" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.7;background:rgba(0,0,0,.04);padding:10px;border-radius:10px;margin:10px 0 8px;text-align:left;color:#3c3c3c">' +
+      esc(lic) + '</pre>' +
+      '<div style="opacity:.85"><b>بقية المصادر:</b> تلوين التجويد — تصنيف quran.com على نفس النص. ' +
+      'تخطيط صفحات المصحف (٦٠٤ صفحة) — مشروع mushaf-layout (zonetecde) على مقاس مصحف المدينة. ' +
       'التفسير — التفسير الميسر لمجمع الملك فهد لطباعة المصحف الشريف (alquran.cloud). ' +
-      'الأذكار — حصن المسلم (hisnmuslim.com). ' +
-      'المواقيت — Aladhan API بطريقة الهيئة المصرية العامة للمساحة. ' +
-      'الصوت — everyayah.com وmp3quran.net. الإذاعة — بث إذاعة القرآن الكريم من القاهرة.' +
+      'الأذكار — حصن المسلم (hisnmuslim.com). المواقيت — Aladhan API بطريقة الهيئة المصرية العامة للمساحة. ' +
+      'الصوت — everyayah.com وmp3quran.net. الإذاعة — بث إذاعة القرآن الكريم من القاهرة.</div>' +
       '</div>');
   }
 
