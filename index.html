@@ -636,6 +636,35 @@ body.theme-dark .map-node.root { background: rgba(143,208,174,.14); }
 .tc-range { font-size: 11.5px; color: var(--muted); }
 body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,174,.3); }
 
+/* ===== القبلة ===== */
+.qibla-card { text-align: center; }
+.qibla-dial {
+  position: relative; width: 232px; height: 232px; margin: 8px auto 6px;
+  border-radius: 50%; background: radial-gradient(circle at 50% 50%, #fffdf6, #f2ead6 70%);
+  border: 3px double rgba(168,132,58,.8); box-shadow: inset 0 0 0 6px rgba(255,255,255,.7);
+}
+.qibla-ring { position: absolute; inset: 14px; border: 1px dashed rgba(168,132,58,.55); border-radius: 50%; }
+.qibla-needle {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform-origin: 50% 50%; transition: transform .18s linear;
+}
+.qibla-needle::before {
+  content: ''; position: absolute; left: -5px; bottom: 0; width: 10px; height: 96px;
+  background: linear-gradient(180deg, #0f5132, #1f7a4d);
+  border-radius: 6px 6px 2px 2px; transform: translateY(-100%);
+}
+.qibla-kaaba {
+  position: absolute; left: -14px; bottom: 86px; font-size: 22px; line-height: 1;
+  transform: translateY(0);
+}
+.qibla-dir { position: absolute; font-size: 13px; color: #7a5a1c; font-weight: 700; }
+.q-n { top: 4px; left: 50%; transform: translateX(-50%); }
+.q-s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.q-e { right: 6px; top: 50%; transform: translateY(-50%); }
+.q-w { left: 6px; top: 50%; transform: translateY(-50%); }
+body.theme-dark .qibla-dial { background: radial-gradient(circle at 50% 50%, #16221e, #101815 70%); border-color: rgba(200,170,100,.6); box-shadow: inset 0 0 0 6px rgba(22,33,29,.9); }
+body.theme-dark .qibla-dir { color: #d8c48a; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -710,6 +739,24 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
       <div id="nextPrayer" class="next-prayer"></div>
       <ul id="prayerList" class="prayer-list"></ul>
       <p class="hint">حسب طريقة الهيئة المصرية العامة للمساحة</p>
+    </div>
+
+    <div class="card qibla-card">
+      <div class="salah-head">
+        <h3>اتجاه القبلة</h3>
+        <span class="muted" id="qiblaAngle"></span>
+      </div>
+      <div class="qibla-dial" id="qiblaDial">
+        <div class="qibla-ring"></div>
+        <div class="qibla-needle" id="qiblaNeedle"><span class="qibla-kaaba">🕋</span></div>
+        <span class="qibla-dir q-n">ش</span>
+        <span class="qibla-dir q-e">ق</span>
+        <span class="qibla-dir q-s">ج</span>
+        <span class="qibla-dir q-w">غ</span>
+      </div>
+      <p class="muted" id="qiblaInfo">دوس على الزرار عشان البوصلة تشتغل وتحدّد اتجاه الكعبة من مكانك.</p>
+      <button type="button" class="btn" id="qiblaStart">شغّل البوصلة</button>
+      <p class="hint" id="qiblaHint">البوصلة بتستخدم حسّاس الاتجاه في الموبايل. لو الموبايل مش فيه حسّاس، الرقم اللي فوق هو زاوية القبلة من الشمال الحقيقي، وتقدر تستخدمها مع أي بوصلة.</p>
     </div>
 
     <div class="card salah-card">
@@ -897,7 +944,7 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796450917";</script>
+<script>window.__BUILD__="1796451049";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1771,6 +1818,7 @@ function bind() {
     renderAzkar();
     if (left === 0) toast('تم ✓');
   });
+  bindQibla();
   // الخرائط (كودها باقي في الريبو، بس الواجهة مش موجودة — بنربط بس لو العناصر موجودة)
   bindTopics();
   const mapSel = $('#mapSelect');
@@ -2623,6 +2671,98 @@ function bindTopics() {
   const saved = store.get('topicSurah', 1);
   if (saved) topicState.surah = saved;
 }
+
+/* ================= القبلة ================= */
+const KAABA = { lat: 21.4225, lon: 39.8262 };
+const qiblaState = { bearing: null, heading: null, acc: null, started: false };
+
+function qiblaBearing(lat, lon) {
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const p1 = rad(lat), p2 = rad(KAABA.lat), dl = rad(KAABA.lon - lon);
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (deg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function qiblaSay(msg) {
+  const el = $('#qiblaInfo');
+  if (el) el.textContent = msg;
+}
+
+function qiblaDraw() {
+  const needle = $('#qiblaNeedle');
+  const angEl = $('#qiblaAngle');
+  if (!needle || !angEl) return;
+  if (qiblaState.bearing === null) { angEl.textContent = ''; return; }
+  angEl.textContent = 'القبلة ' + ar(Math.round(qiblaState.bearing)) + '°';
+  const rot = qiblaState.heading === null ? qiblaState.bearing : (qiblaState.bearing - qiblaState.heading + 360) % 360;
+  needle.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)';
+}
+
+function qiblaHeading(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+  else if (typeof e.alpha === 'number' && !isNaN(e.alpha)) h = (360 - e.alpha) % 360;
+  if (h === null) return;
+  qiblaState.heading = h;
+  if (typeof e.webkitCompassAccuracy === 'number' && e.webkitCompassAccuracy > 0) qiblaState.acc = e.webkitCompassAccuracy;
+  qiblaDraw();
+  qiblaSay('لف الموبايل بالراحة لحد ما السهم يبقى لفوق — كده انت في اتجاه الكعبة.' + (qiblaState.acc ? ' (دقة البوصلة ±' + ar(Math.round(qiblaState.acc)) + '°)' : ''));
+}
+
+function qiblaStart() {
+  const btn = $('#qiblaStart');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيحدّد مكانك…'; }
+  if (!navigator.geolocation) {
+    qiblaSay('جهازك أو المتصفح مش بيدعم تحديد الموقع. تقدر تعرف اتجاه القبلة من أي تطبيق بوصلة بالزاوية اللي هتظهر لو الموقع اتحدد.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      qiblaState.bearing = qiblaBearing(lat, lon);
+      qiblaState.acc = null;
+      qiblaDraw();
+      const accM = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
+      qiblaSay('اتجاه القبلة من مكانك ' + ar(Math.round(qiblaState.bearing)) + '° من الشمال.' + (accM ? ' دقة الموقع ±' + ar(accM) + ' متر.' : '') + ' دوس «شغّل البوصلة» تاني ولف الموبايل لحد ما السهم يبقى لفوق.');
+      if (btn) { btn.disabled = false; btn.textContent = 'حدّد تاني'; }
+      qiblaListen();
+    },
+    err => {
+      const map = {
+        1: 'إذن الموقع مقفول. افتح إعدادات المتصفح (أو إعدادات الموبايل ← الموقع) واسمح للموقع لهذا التطبيق، وبعدين دوس الزرار تاني. لو بتستخدمه كأيقونة على الشاشة، الإذن بيتظبط من إعدادات الموبايل ← الخصوصية ← خدمة الموقع.',
+        2: 'مش قادر يحدد مكانك دلوقتي. اتأكد إن خدمة الموقع شغالة وجرّب تاني.',
+        3: 'تحديد الموقع خد وقت طويل. جرّب تاني.'
+      };
+      qiblaSay(map[err && err.code] || 'مش قادر يحدد مكانك. جرّب تاني.');
+      if (btn) { btn.disabled = false; btn.textContent = 'شغّل البوصلة'; }
+    },
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }
+  );
+}
+
+function qiblaListen() {
+  if (qiblaState.started) return;
+  qiblaState.started = true;
+  const go = () => {
+    window.addEventListener('deviceorientationabsolute', qiblaHeading, true);
+    window.addEventListener('deviceorientation', qiblaHeading, true);
+  };
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().then(r => {
+      if (r === 'granted') go();
+      else qiblaSay('محتاج إذن حسّاس الحركة عشان البوصلة تشتغل: إعدادات الموبايل ← سفاري ← الحركة والاتجاه ← اسمح. الزاوية اللي فوق تفضل صحيحة وتقدر تستخدمها مع أي بوصلة.');
+    }).catch(() => qiblaSay('مش قادر يفتح حسّاس الحركة. استخدم الزاوية اللي فوق مع أي بوصلة.'));
+  } else {
+    go();
+  }
+}
+
+function bindQibla() {
+  const btn = $('#qiblaStart');
+  if (btn) btn.addEventListener('click', qiblaStart);
+}
+
 
 init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e)); });
 
