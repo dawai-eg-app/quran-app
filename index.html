@@ -746,6 +746,12 @@ body.hifz-on .ayah.hifz:not(.revealed) .ayah-tools { visibility: hidden; }
 body.hifz-on .ayah.hifz { cursor: pointer; }
 body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
+/* ===== صفحة المصحف: صندوق تصميم ثابت + تحجيم كوحدة واحدة ===== */
+.mushaf-frame { width: 100%; display: flex; justify-content: center; overflow: hidden; }
+.mushaf-page { width: 600px; max-width: none !important; height: 900px; flex: 0 0 auto;
+  transform-origin: top center; will-change: transform; }
+.mushaf-frame.big { overflow: visible; justify-content: flex-start; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -932,7 +938,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
       <button type="button" class="pg-btn" id="pageNext">التالية ‹</button>
       <button type="button" class="pg-btn pg-font" id="pageFontBtn">خط أكبر</button>
     </div>
-    <div id="mushafPage" class="mushaf-page hidden"></div>
+    <div id="mushafFrame" class="mushaf-frame"><div id="mushafPage" class="mushaf-page hidden"></div></div>
     <div id="ayahsWrap" class="ayahs"></div>
     <div id="surahNav" class="surah-nav"></div>
   </main>
@@ -1050,7 +1056,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796469342";</script>
+<script>window.__BUILD__="1796471776";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2232,81 +2238,79 @@ function pageLineHtml(words) {
   return html;
 }
 
-function fitPageLines() {
+const PAGE_W = 600, PAGE_H = 900;
+
+// صفحة المصحف بتترسم في صندوق تصميم ثابت (٦٠٠×٩٠٠) وبعدها بتتحجّم كوحدة واحدة على عرض الشاشة
+function layoutMushafPage() {
   const el = $('#mushafPage');
   if (!el) return;
-  let rows = Array.from(el.querySelectorAll('.mp-line'));
+  const frame = $('#mushafFrame');
+  const host = frame ? frame.parentElement : el.parentElement;
+  const availW = Math.max(180, (host ? host.clientWidth : window.innerWidth) - 8);
+  el.style.width = PAGE_W + 'px';
+  el.style.height = PAGE_H + 'px';
+  el.style.maxWidth = 'none';
+  el.style.marginTop = '0px';
+  el.style.marginBottom = '0px';
+  el.style.transform = 'none';
+  if (el.classList.contains('hidden')) { if (frame) frame.style.height = '0px'; return; }
+  const rows = Array.from(el.querySelectorAll('.mp-line'));
   if (!rows.length) return;
-  while (rows.length && rows[rows.length - 1].classList.contains('mp-empty')) {
-    const last = rows.pop();
-    if (last.parentNode) last.parentNode.removeChild(last);
-  }
-  const box = $('#readerBody');
-  const vw = Math.min(window.innerWidth || 360, document.documentElement.clientWidth || 9999);
-  const avail = Math.max(240, (box ? box.clientHeight : window.innerHeight) - 14);
-  const pageW = Math.min(el.clientWidth || 340, vw - 8);
-  el.classList.toggle('wide', !!state.bigPage);
-  el.style.maxWidth = state.bigPage ? 'none' : (vw - 8) + 'px';
-  const targetH = Math.min(avail, pageW / 0.66);
-  el.style.height = targetH.toFixed(0) + 'px';
-  const gap = Math.max(0, (avail - targetH) / 2).toFixed(0) + 'px';
-  el.style.marginTop = gap; el.style.marginBottom = gap;
+  const cs = getComputedStyle(el);
+  const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+  const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+  const innerW = Math.max(120, el.clientWidth - padL - padR - 4);
+  const innerH = Math.max(120, el.clientHeight - padT - padB - 4);
+  const wordRows = rows.filter(r => r.classList.contains('mp-words'));
   const heads = rows.filter(r => r.classList.contains('mp-head') || r.classList.contains('mp-basmala'));
   const body = rows.filter(r => heads.indexOf(r) < 0);
-  const wordRows = body.filter(r => r.classList.contains('mp-words'));
-  const cs = getComputedStyle(el);
-  const innerH = Math.max(140, targetH - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 8);
-  const innerW = Math.max(120, pageW - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 8);
-  // قياس العرض الطبيعي لكل سطر عند خط مرجعي ثم حساب أكبر خط يتسع
+
+  // مقاس الخط جوه صندوق التصميم — بيتحسب على ٦٠٠px بس، فمش بيتأثر بعرض الجهاز
   const REF = 40;
   el.style.fontSize = REF + 'px';
   let maxNat = 1;
   wordRows.forEach(r => {
     const old = r.style.cssText;
-    r.style.cssText = 'display:inline-block;width:auto;white-space:nowrap;text-align:start;text-align-last:auto;position:absolute;visibility:hidden';
+    r.style.cssText = 'display:inline-block;width:auto;white-space:nowrap;text-align:start;position:absolute;visibility:hidden';
     const w = r.getBoundingClientRect().width;
     r.style.cssText = old;
     if (w > maxNat) maxNat = w;
   });
-  let fs = Math.floor((innerW / maxNat * REF * 0.985) * 10) / 10;
-  fs = Math.max(7, Math.min(fs, state.bigPage ? 26 : 20));
+  let fs = Math.floor((innerW / maxNat * REF * 0.99) * 10) / 10;
+  fs = Math.max(8, Math.min(fs, 30));
   el.style.fontSize = fs.toFixed(2) + 'px';
-  // تحقّق فعلي: لو أي سطر لسه أوسع من الصفحة (تكبير تلقائي من المتصفح أو خط بديل)، صغّر لحد ما يدخل
-  if (!state.bigPage) {
-    for (let g = 0; g < 80; g++) {
-      const lim = Math.max(120, el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
-      const over = wordRows.some(r => r.scrollWidth > lim + 1);
-      if (!over) break;
-      fs = Math.max(6, fs * 0.96);
-      el.style.fontSize = fs.toFixed(2) + 'px';
-    }
-  }
-  if (state.bigPage) {
-    // «خط أكبر»: الصفحة تبقى أعرض من الشاشة والتحريك الأفقي باللمس
-    fs = Math.min(fs * 1.35, 26);
+  for (let g = 0; g < 60; g++) {
+    if (!wordRows.some(r => r.scrollWidth > innerW + 1)) break;
+    fs = Math.max(6, fs * 0.96);
     el.style.fontSize = fs.toFixed(2) + 'px';
   }
-  heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
+
+  heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; });
   body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
   let headH = 0;
   heads.forEach(h => {
     const hs = getComputedStyle(h);
     headH += h.getBoundingClientRect().height + (parseFloat(hs.marginTop) || 0) + (parseFloat(hs.marginBottom) || 0);
   });
-  const slotFill = Math.max(12, (innerH - headH) / Math.max(1, body.length));
-  const slotNeed = fs * 1.95;
-  const slot = Math.max(slotFill, slotNeed);
-  if (slotNeed > slotFill) {
-    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 12;
-    el.style.height = Math.ceil(headH + slot * body.length + padV) + 'px';
-    el.style.marginTop = '8px'; el.style.marginBottom = '18px';
+  const slot = Math.max(fs * 1.35, (innerH - headH) / Math.max(1, body.length));
+  body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; r.style.margin = '0'; });
+
+  // التحجيم: الصفحة كلها بتتحجّم كوحدة واحدة، فمستحيل تخرج عن العرض في الوضع الافتراضي
+  const base = availW / PAGE_W;
+  const scale = state.bigPage ? base * 1.45 : base;
+  el.style.transformOrigin = 'top center';
+  el.style.transform = 'scale(' + scale.toFixed(4) + ')';
+  if (frame) {
+    frame.classList.toggle('big', !!state.bigPage);
+    frame.style.height = Math.ceil(PAGE_H * scale) + 'px';
+    frame.style.width = state.bigPage ? Math.ceil(PAGE_W * scale) + 'px' : '100%';
   }
-  body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; });
   el.dataset.fit = fs.toFixed(1);
   el.dataset.fs = fs.toFixed(1);
-  if (state.bigPage) { el.style.fontSize = Math.max(fs, 15).toFixed(2) + 'px'; }
-  el.dataset.wide = state.bigPage ? '1' : '0';
+  el.dataset.scale = scale.toFixed(3);
 }
+
+function fitPageLines() { layoutMushafPage(); }
 
 async function renderLayoutPage(p) {
   const d = await loadPageLayout(p);
@@ -2322,21 +2326,7 @@ async function renderLayoutPage(p) {
   applyPageFontBtn();
 }
 
-function fitPageFont() {
-  const el = $('#mushafPage');
-  if (!el) return;
-  if (state.bigPage) { el.style.fontSize = '15px'; return; }
-  const top = el.getBoundingClientRect().top || 0;
-  const avail = Math.max(240, window.innerHeight - top - 96);
-  const fits = fs => { el.style.fontSize = fs.toFixed(2) + 'px'; return el.scrollHeight <= avail; };
-  if (fits(34)) return;
-  let lo = 8, hi = 34;
-  for (let i = 0; i < 14; i++) {
-    const mid = (lo + hi) / 2;
-    if (fits(mid)) lo = mid; else hi = mid;
-  }
-  el.style.fontSize = lo.toFixed(2) + 'px';
-}
+function fitPageFont() { layoutMushafPage(); }
 
 async function renderMushafPage(p, opts) {
   opts = opts || {};
@@ -2414,6 +2404,7 @@ function setPageMode(on) {
   $('#surahNav').classList.toggle('hidden', state.pageMode);
   $('#pageNav').classList.toggle('hidden', !state.pageMode);
   $('#mushafPage').classList.toggle('hidden', !state.pageMode);
+  if ($('#mushafFrame')) $('#mushafFrame').classList.toggle('hidden', !state.pageMode);
   if (state.pageMode) {
     renderMushafPage(pageOfAyah(state.surah, state.ayah));
   } else {
@@ -2647,6 +2638,7 @@ function openKhatmaPage() {
   $('#pageModeBtn').textContent = 'آيات';
   $('#pageNav').classList.remove('hidden');
   $('#mushafPage').classList.remove('hidden');
+  if ($('#mushafFrame')) $('#mushafFrame').classList.remove('hidden');
   $('#ayahsWrap').classList.add('hidden');
   $('#surahNav').classList.add('hidden');
   $('#basmalaLine').classList.add('hidden');
@@ -2960,6 +2952,7 @@ async function init() {
     if (mb) { mb.textContent = 'آيات'; mb.classList.add('on'); }
     $('#pageNav').classList.remove('hidden');
     $('#mushafPage').classList.remove('hidden');
+    if ($('#mushafFrame')) $('#mushafFrame').classList.remove('hidden');
     $('#ayahsWrap').classList.add('hidden');
     $('#surahNav').classList.add('hidden');
   }
