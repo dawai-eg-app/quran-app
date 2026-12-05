@@ -746,15 +746,19 @@ body.hifz-on .ayah.hifz:not(.revealed) .ayah-tools { visibility: hidden; }
 body.hifz-on .ayah.hifz { cursor: pointer; }
 body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
-/* ===== صفحة المصحف: صندوق تصميم ثابت + تحجيم كوحدة واحدة ===== */
-.mushaf-frame { width: 100%; display: flex; justify-content: center; overflow: hidden; }
-.mushaf-page { width: 600px; max-width: none !important; height: 900px; flex: 0 0 auto;
-  transform-origin: top center; will-change: transform; }
-.mushaf-frame.big { overflow: visible; justify-content: flex-start; }
 
-/* صندوق التصميم الثابت: هامش داخلي وبرواز واضح، ومش بيتأثر بميديا الموبايل لأنه بيتحجّم كوحدة */
-.mushaf-page { padding: 22px 24px 28px !important; border-width: 5px !important; }
-.mushaf-frame { overflow: hidden; }
+
+/* ===== صفحة المصحف: العرض محدود بالشاشة، والبرواز ظاهر دايمًا ===== */
+.mushaf-frame { width: 100%; max-width: 100%; }
+.mushaf-page {
+  width: 100% !important; max-width: 100% !important; height: auto !important;
+  box-sizing: border-box; overflow: hidden;
+  padding: 14px 16px 18px !important;
+  border: 3px double rgba(168,132,58,.9) !important;
+  border-radius: 12px;
+}
+.mushaf-page.bigpage { overflow: visible; width: max-content !important; max-width: none !important; }
+.mushaf-page .mp-line { max-width: 100%; }
 
 </style>
 </head>
@@ -1060,7 +1064,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796472445";</script>
+<script>window.__BUILD__="1796472540";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2242,84 +2246,61 @@ function pageLineHtml(words) {
   return html;
 }
 
-const PAGE_W = 600, PAGE_H = 900;
-
-// صفحة المصحف بتترسم في صندوق تصميم ثابت (٦٠٠×٩٠٠) وبعدها بتتحجّم كوحدة واحدة على عرض الشاشة
+// صفحة المصحف: العرض محدود بعرض الشاشة، والخط بيتصغّر لحد ما كل حرف يدخل جوّه البرواز
 function layoutMushafPage() {
   const el = $('#mushafPage');
   if (!el) return;
-  const frame = $('#mushafFrame');
-  const host = frame ? frame.parentElement : el.parentElement;
-  const availW = Math.max(180, (host ? host.clientWidth : window.innerWidth) - 8);
-  el.style.width = PAGE_W + 'px';
-  el.style.height = PAGE_H + 'px';
-  el.style.maxWidth = 'none';
-  el.style.marginTop = '0px';
-  el.style.marginBottom = '0px';
   el.style.transform = 'none';
-  if (el.classList.contains('hidden')) { if (frame) frame.style.height = '0px'; return; }
+  el.style.height = 'auto';
+  el.classList.toggle('bigpage', !!state.bigPage);
+  if (el.classList.contains('hidden') || el.clientWidth < 40) { el.dataset.needsLayout = '1'; return; }
+  el.dataset.needsLayout = '';
   const rows = Array.from(el.querySelectorAll('.mp-line'));
   if (!rows.length) return;
-  const cs = getComputedStyle(el);
-  const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
-  const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
-  const innerW = Math.max(120, (rows[0] ? rows[0].clientWidth : (el.clientWidth - padL - padR)));
-  const innerH = Math.max(120, el.clientHeight - padT - padB - 4);
   const wordRows = rows.filter(r => r.classList.contains('mp-words'));
+  if (!wordRows.length) return;
   const heads = rows.filter(r => r.classList.contains('mp-head') || r.classList.contains('mp-basmala'));
   const body = rows.filter(r => heads.indexOf(r) < 0);
 
-  // مقاس الخط جوه صندوق التصميم — بيتحسب على ٦٠٠px بس، فمش بيتأثر بعرض الجهاز
-  const REF = 40;
-  el.style.fontSize = REF + 'px';
-  let maxNat = 1;
-  wordRows.forEach(r => {
-    const old = r.style.cssText;
-    r.style.cssText = 'display:inline-block;width:auto;white-space:nowrap;text-align:start;position:absolute;visibility:hidden';
-    const w = r.getBoundingClientRect().width;
-    r.style.cssText = old;
-    if (w > maxNat) maxNat = w;
-  });
-  let fs = Math.floor((innerW / maxNat * REF * 0.94) * 10) / 10;
-  fs = Math.max(8, Math.min(fs, 30));
-  el.style.fontSize = fs.toFixed(2) + 'px';
-  // قياس فعلي للحروف: لو أي حرف طالع برة صندوق السطر، صغّر الخط لحد ما يدخل
-  const glyphOver = r => {
+  // قياس فعلي للحروف: هل أي حرف طالع برة صندوق السطر؟
+  const glyphOut = () => wordRows.some(r => {
     const rng = document.createRange();
     rng.selectNodeContents(r);
     const rr = rng.getBoundingClientRect();
     const rb = r.getBoundingClientRect();
     return rr.left < rb.left - 0.5 || rr.right > rb.right + 0.5;
-  };
-  for (let g = 0; g < 90; g++) {
-    if (!wordRows.some(r => r.scrollWidth > r.clientWidth + 1 || glyphOver(r))) break;
-    fs = Math.max(6, fs * 0.96);
-    el.style.fontSize = fs.toFixed(2) + 'px';
-  }
-
-  heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; });
-  body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
-  let headH = 0;
-  heads.forEach(h => {
-    const hs = getComputedStyle(h);
-    headH += h.getBoundingClientRect().height + (parseFloat(hs.marginTop) || 0) + (parseFloat(hs.marginBottom) || 0);
   });
-  const slot = Math.max(fs * 1.35, (innerH - headH) / Math.max(1, body.length));
-  body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; r.style.margin = '0'; });
+  const setFs = v => { el.style.fontSize = v.toFixed(2) + 'px'; };
 
-  // التحجيم: الصفحة كلها بتتحجّم كوحدة واحدة، فمستحيل تخرج عن العرض في الوضع الافتراضي
-  const base = availW / PAGE_W;
-  const scale = state.bigPage ? base * 1.45 : base;
-  el.style.transformOrigin = 'top center';
-  el.style.transform = 'scale(' + scale.toFixed(4) + ')';
-  if (frame) {
-    frame.classList.toggle('big', !!state.bigPage);
-    frame.style.height = Math.ceil(PAGE_H * scale) + 'px';
-    frame.style.width = state.bigPage ? Math.ceil(PAGE_W * scale) + 'px' : '100%';
+  // ١) صغّر لحد ما كل الحروف تدخل
+  let fs = 22;
+  setFs(fs);
+  let g = 0;
+  while (glyphOut() && fs > 7 && g++ < 80) { fs = Math.max(7, fs * 0.95); setFs(fs); }
+  // ٢) كبّر بالراحة لحد آخر مقاس بيدخل
+  const cap = state.bigPage ? 34 : 26;
+  g = 0;
+  while (fs < cap && g++ < 80) {
+    const nf = Math.min(cap, fs * 1.04);
+    setFs(nf);
+    if (glyphOut()) { setFs(fs); break; }
+    fs = nf;
   }
-  el.dataset.fit = fs.toFixed(1);
+  setFs(fs);
+
+  // توزيع السطور على ارتفاع الشاشة لو فيه مساحة
+  heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; });
+  body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = ''; r.style.margin = '0'; });
+  const rb = $('#readerBody');
+  const availH = rb ? Math.max(200, rb.clientHeight - 40) : 0;
+  if (availH) {
+    let headH = 0;
+    heads.forEach(h => { headH += h.getBoundingClientRect().height; });
+    const slot = Math.max(fs * 1.55, (availH - headH - 40) / Math.max(1, body.length));
+    if (slot > fs * 1.55) body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; });
+  }
   el.dataset.fs = fs.toFixed(1);
-  el.dataset.scale = scale.toFixed(3);
+  el.dataset.out = glyphOut() ? '1' : '0';
 }
 
 function fitPageLines() { layoutMushafPage(); }
@@ -2417,6 +2398,7 @@ function setPageMode(on) {
   $('#pageNav').classList.toggle('hidden', !state.pageMode);
   $('#mushafPage').classList.toggle('hidden', !state.pageMode);
   if ($('#mushafFrame')) $('#mushafFrame').classList.toggle('hidden', !state.pageMode);
+  if (state.pageMode) requestAnimationFrame(() => layoutMushafPage());
   if (state.pageMode) {
     renderMushafPage(pageOfAyah(state.surah, state.ayah));
   } else {
