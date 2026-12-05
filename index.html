@@ -1064,7 +1064,7 @@ body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796472540";</script>
+<script>window.__BUILD__="1796472705";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2262,7 +2262,31 @@ function layoutMushafPage() {
   const heads = rows.filter(r => r.classList.contains('mp-head') || r.classList.contains('mp-basmala'));
   const body = rows.filter(r => heads.indexOf(r) < 0);
 
-  // قياس فعلي للحروف: هل أي حرف طالع برة صندوق السطر؟
+  const setFs = v => { el.style.fontSize = v.toFixed(2) + 'px'; };
+  const boxW = () => (wordRows[0] ? wordRows[0].clientWidth : el.clientWidth);
+  const worstW = () => wordRows.reduce((m, r) => Math.max(m, r.scrollWidth), 1);
+
+  // ١) صغّر بالمقاس المطلوب بالحساب (قياس واحد لكل خطوة، مش قياس لكل سطر)
+  let fs = 22;
+  setFs(fs);
+  for (let g = 0; g < 12; g++) {
+    const box = boxW(), worst = worstW();
+    if (worst <= box - 2) break;
+    fs = Math.max(7, fs * ((box - 2) / worst) * 0.995);
+    setFs(fs);
+  }
+  // ٢) كبّر بالراحة لحد آخر مقاس بيدخل، وبعدها تأكيد نهائي بحدود الحروف
+  const cap = state.bigPage ? 34 : 26;
+  for (let g = 0; g < 12 && fs < cap; g++) {
+    const box = boxW(), worst = worstW();
+    if (worst >= box - 6) break;
+    const nf = Math.min(cap, fs * ((box - 4) / worst) * 0.998);
+    if (nf <= fs + 0.1) break;
+    setFs(nf);
+    if (worstW() > boxW() - 2) { setFs(fs); break; }
+    fs = nf;
+  }
+  setFs(fs);
   const glyphOut = () => wordRows.some(r => {
     const rng = document.createRange();
     rng.selectNodeContents(r);
@@ -2270,23 +2294,6 @@ function layoutMushafPage() {
     const rb = r.getBoundingClientRect();
     return rr.left < rb.left - 0.5 || rr.right > rb.right + 0.5;
   });
-  const setFs = v => { el.style.fontSize = v.toFixed(2) + 'px'; };
-
-  // ١) صغّر لحد ما كل الحروف تدخل
-  let fs = 22;
-  setFs(fs);
-  let g = 0;
-  while (glyphOut() && fs > 7 && g++ < 80) { fs = Math.max(7, fs * 0.95); setFs(fs); }
-  // ٢) كبّر بالراحة لحد آخر مقاس بيدخل
-  const cap = state.bigPage ? 34 : 26;
-  g = 0;
-  while (fs < cap && g++ < 80) {
-    const nf = Math.min(cap, fs * 1.04);
-    setFs(nf);
-    if (glyphOut()) { setFs(fs); break; }
-    fs = nf;
-  }
-  setFs(fs);
 
   // توزيع السطور على ارتفاع الشاشة لو فيه مساحة
   heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; });
