@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>مصحفي — المصحف والترديد</title>
@@ -746,37 +748,12 @@ body.hifz-on .ayah.hifz:not(.revealed) .ayah-tools { visibility: hidden; }
 body.hifz-on .ayah.hifz { cursor: pointer; }
 body.hifz-on .ayah.hifz.revealed { background: var(--accent-soft); }
 
-
-
-/* ===== صفحة المصحف: العرض محدود بالشاشة، والبرواز ظاهر دايمًا ===== */
-.mushaf-frame { width: 100%; max-width: 100%; }
-.mushaf-page {
-  width: 100% !important; max-width: 100% !important; height: auto !important;
-  box-sizing: border-box; overflow: hidden;
-  padding: 14px 16px 18px !important;
-  border: 3px double rgba(168,132,58,.9) !important;
-  border-radius: 12px;
+/* ===== شريط حجم الخط في عرض الآيات ===== */
+.font-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 2px 12px 8px;
 }
-.mushaf-page.bigpage { overflow: visible; width: max-content !important; max-width: none !important; }
-
-/* ===== صفحة المصحف: متتعرضش قبل ما تتقاس (منع فلاش المقاس الغلط) ===== */
-.mushaf-frame.mp-measuring, .mushaf-page.mp-measuring { visibility: hidden !important; }
-
-/* ===== وضع الخط الأكبر: الشريطين يختفوا والصفحة تاخد الشاشة ===== */
-body.mp-immersive .reader-topbar,
-body.mp-immersive #pageNav,
-body.mp-immersive #playerBar { display: none !important; }
-body.mp-immersive .reader-body { padding: 4px 4px 6px !important; }
-#mpRestoreBtn {
-  position: fixed; inset-inline-start: 8px; bottom: 10px; z-index: 70;
-  width: 32px; height: 32px; border-radius: 50%; padding: 0;
-  border: 1px solid rgba(168,132,58,.45); background: rgba(253,250,242,.55);
-  color: rgba(15,81,50,.75); font-size: 13px; line-height: 1; cursor: pointer;
-  box-shadow: 0 1px 6px rgba(0,0,0,.12);
-}
-#mpRestoreBtn:active { background: rgba(253,250,242,.95); }
-body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; border-color: rgba(200,170,100,.5); }
-#mpRestoreBtn.hidden { display: none !important; }
+.font-bar .pg-label { font-size: 12px; opacity: .7; }
 
 </style>
 </head>
@@ -940,13 +917,18 @@ body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; 
     <button class="icon-btn" id="backBtn" aria-label="رجوع" title="رجوع">›</button>
     <div class="reader-title"><h2 id="surahTitle">—</h2><span id="surahSub"></span></div>
     <div class="reader-actions">
-      <button class="icon-btn mode-btn" id="pageModeBtn" aria-label="وضع صفحة المصحف" title="وضع صفحة المصحف">صفحة</button>
       <button class="icon-btn" id="hifzBtn" aria-label="اختبر حفظك" title="اختبر حفظك">حفظ</button>
       <button class="icon-btn" id="jumpBtn" aria-label="انتقال إلى آية" title="انتقال إلى آية">#</button>
       <button class="icon-btn" id="settingsBtn" aria-label="إعدادات القراءة" title="إعدادات القراءة">أ</button>
       <button class="icon-btn" id="themeBtnReader" aria-label="الوضع الليلي" title="الوضع الليلي">🌙</button>
     </div>
   </header>
+
+  <div id="fontBar" class="font-bar">
+    <button type="button" class="pg-btn" id="fontDecBtn">خط أصغر</button>
+    <span class="pg-label" id="fontLabel">حجم الخط</span>
+    <button type="button" class="pg-btn" id="fontIncBtn">خط أكبر</button>
+  </div>
 
   <div id="legendBar" class="legend-bar"></div>
 
@@ -958,13 +940,6 @@ body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; 
       <button type="button" class="mini" id="hifzNext">اللي بعدها</button>
       <button type="button" class="mini" id="hifzEnd">خلصت</button>
     </div>
-    <div id="pageNav" class="page-nav hidden">
-      <button type="button" class="pg-btn" id="pagePrev">› السابقة</button>
-      <span id="pageLabel" class="pg-label"></span>
-      <button type="button" class="pg-btn" id="pageNext">التالية ‹</button>
-      <button type="button" class="pg-btn pg-font" id="pageFontBtn">خط أكبر</button>
-    </div>
-    <div id="mushafFrame" class="mushaf-frame"><div id="mushafPage" class="mushaf-page hidden"></div></div>
     <div id="ayahsWrap" class="ayahs"></div>
     <div id="surahNav" class="surah-nav"></div>
   </main>
@@ -982,7 +957,6 @@ body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; 
       <button class="pb-btn accent" id="repeatBtn" title="الترديد">ترديد</button>
     </div>
   </div>
-  <button type="button" id="mpRestoreBtn" class="hidden" aria-label="إظهار الأشرطة" title="إظهار الأشرطة">☰</button>
 </section>
 
 <!-- ===== الطبقات ===== -->
@@ -1083,7 +1057,7 @@ body.theme-dark #mpRestoreBtn { background: rgba(32,32,32,.94); color: #e0e0e0; 
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796489867";</script>
+<script>window.__BUILD__="1796490737";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1155,11 +1129,7 @@ const state = {
   tajweed: store.get('tajweed', true),
   surah: 1,
   ayah: 1,
-  pageMode: store.get('pageMode', false),
   hifz: null,
-  bigPage: store.get('bigPage', false),
-  barsShown: false,
-  page: 1,
   selected: 1,
   pos: store.get('pos', null),
   city: store.get('city', 'alex'),
@@ -1226,6 +1196,13 @@ function applyFont() {
   document.documentElement.style.setProperty('--quran-size', state.font + 'px');
   const p = $('#fontPreview');
   if (p) p.style.fontSize = state.font + 'px';
+  const lb = $('#fontLabel');
+  if (lb) lb.textContent = 'حجم الخط ' + ar(state.font);
+}
+function stepFont(d) {
+  state.font = Math.min(52, Math.max(20, state.font + d));
+  store.set('font', state.font);
+  applyFont();
 }
 function applyTajweed() {
   document.body.classList.toggle('tajweed-off', !state.tajweed);
@@ -1330,20 +1307,16 @@ function openSurah(n, ayah, opts = {}) {
 
   $('#surahTitle').textContent = 'سورة ' + s.name;
   $('#surahSub').textContent = `${s.type} · ${ayahWord(s.ayahs.length)} · ${currentReciter().name}`;
-  $('#basmalaLine').classList.toggle('hidden', state.pageMode || n === 1 || n === 9);
+  $('#basmalaLine').classList.toggle('hidden', n === 1 || n === 9);
 
-  if (state.pageMode) {
-    renderMushafPage(pageOfAyah(n, state.ayah), { silent: true });
-  } else {
-    renderAyahs();
-    renderSurahNav();
-  }
+  renderAyahs();
+  renderSurahNav();
   $('#home').classList.add('hidden');
   $('#reader').classList.remove('hidden');
   $('#playerBar').classList.remove('hidden');
 
   requestAnimationFrame(() => {
-    if (opts.top || state.pageMode) { $('#readerBody').scrollTop = 0; return; }
+    if (opts.top) { $('#readerBody').scrollTop = 0; return; }
     const el = $('#a' + state.ayah);
     if (el) el.scrollIntoView({ block: 'center' });
   });
@@ -1391,7 +1364,6 @@ function renderSurahNav() {
 }
 
 function markPlaying(n) {
-  if (state.pageMode) { markPagePlaying(); updatePlayerBar(); return; }
   $$('.ayah').forEach(el => el.classList.toggle('playing', +el.dataset.n === n));
   $$('.ayah').forEach(el => el.classList.toggle('selected', +el.dataset.n === state.selected));
   const el = $('#a' + n);
@@ -1905,7 +1877,6 @@ function bind() {
     const from = +$('#hifzFrom').value || 1;
     const to = +$('#hifzTo').value || from;
     closeSheet('#hifzSheet');
-    if (state.pageMode) { setPageMode(false); openSurah(state.surah, from, { top: true }); }
     setTimeout(() => startHifz(from, to), 80);
   });
   $('#hifzReveal').addEventListener('click', () => { if (state.hifz) revealHifz(state.hifz.cur); });
@@ -1960,20 +1931,8 @@ function bind() {
   });
 
   // وضع صفحة المصحف
-  $('#pageModeBtn').addEventListener('click', () => setPageMode(!state.pageMode));
-  const mpRestore = $('#mpRestoreBtn');
-  if (mpRestore) mpRestore.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleMpBars(); });
-  $('#pagePrev').addEventListener('click', () => { if (state.page > 1) renderMushafPage(state.page - 1); });
-  $('#pageNext').addEventListener('click', () => { if (state.page < 604) renderMushafPage(state.page + 1); });
-  $('#mushafPage').addEventListener('click', e => {
-    if (mpBarsHidden()) { state.barsShown = true; applyMpBars(); return; }
-    const el = e.target.closest('.mp-ayah');
-    if (!el) return;
-    const sv = +el.dataset.s, av = +el.dataset.a;
-    state.surah = sv; state.ayah = av; state.selected = av;
-    el.classList.add('revealed');
-    playAyah(av, { mode: 'single' });
-  });
+  $('#fontDecBtn').addEventListener('click', () => stepFont(-2));
+  $('#fontIncBtn').addEventListener('click', () => stepFont(2));
 
   // الإعدادات
   $('#settingsBtn').addEventListener('click', () => { applyFont(); applyTajweed(); applyHide(); openSheet('#settingsSheet'); });
@@ -1996,12 +1955,9 @@ function bind() {
     const n = Math.min(Math.max(1, +$('#jumpAyah').value || 1), currentSurah().ayahs.length);
     closeSheet('#jumpSheet');
     state.ayah = n; state.selected = n;
-    if (state.pageMode) {
-      renderMushafPage(pageOfAyah(state.surah, n));
-    } else {
-      const el = $('#a' + n);
-      if (el) el.scrollIntoView({ block: 'center' });
-    }
+    const el = $('#a' + n);
+    if (el) el.scrollIntoView({ block: 'center' });
+    markPlaying(n);
     savePos();
     updatePlayerBar();
   });
@@ -2072,8 +2028,6 @@ function bind() {
     if (left === 0) toast('تم ✓');
   });
   bindQibla();
-  const pfb = $('#pageFontBtn');
-  if (pfb) pfb.addEventListener('click', togglePageFont);
   // الخرائط (كودها باقي في الريبو، بس الواجهة مش موجودة — بنربط بس لو العناصر موجودة)
   bindTopics();
   const mapSel = $('#mapSelect');
@@ -2118,7 +2072,6 @@ function bind() {
   $('#readerBody').addEventListener('scroll', () => {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
-      if (state.pageMode) return;
       const body = $('#readerBody');
       const mid = body.scrollTop + body.clientHeight * 0.3;
       let best = 1;
@@ -2192,8 +2145,6 @@ function buildWordIndex() {
   });
 }
 
-function pageOfAyah(s, a) { return MP.ayahPage[s + ':' + a] || 1; }
-
 function wordsOf(s, a) {
   const k = s + ':' + a;
   if (!MP.cache[k]) MP.cache[k] = splitAyahWords(DATA.quran.surahs[s - 1].ayahs[a - 1]);
@@ -2203,17 +2154,6 @@ function wordsOf(s, a) {
 function wordHtml(s, a, wi) {
   const w = wordsOf(s, a)[wi] || [];
   return w.map(x => x[0] ? '<span class="tj-' + x[0] + '">' + esc(x[1]) + '</span>' : esc(x[1])).join('');
-}
-
-function pageSurahNames(p) {
-  const seen = [], out = [];
-  (DATA.pages.pages[p - 1] || []).forEach(item => {
-    const cand = [];
-    if (typeof item[0] === 'string') { if (item[0] === 'h') cand.push(item[1]); }
-    else { cand.push(MP.owner[item[0][0]][0], MP.owner[item[item.length - 1][1]][0]); }
-    cand.forEach(n => { if (n && seen.indexOf(n) < 0) { seen.push(n); out.push(n); } });
-  });
-  return out;
 }
 
 function firstAyahOfPage(p) {
@@ -2226,252 +2166,6 @@ function firstAyahOfPage(p) {
   }
   return null;
 }
-
-function markPagePlaying() {
-  $$('.mp-ayah').forEach(el => {
-    const same = +el.dataset.s === state.surah;
-    el.classList.toggle('playing', same && +el.dataset.a === state.ayah);
-    el.classList.toggle('selected', same && +el.dataset.a === state.selected);
-  });
-}
-
-
-/* ================= صفحات المصحف بتقسيم المطبوع ================= */
-const pglCache = {};
-
-async function loadPageLayout(p) {
-  if (pglCache[p]) return pglCache[p];
-  const r = await fetch('pgl/p' + p + '.json?b=' + (window.__BUILD__ || '7'));
-  if (!r.ok) throw new Error('pgl');
-  const j = await r.json();
-  pglCache[p] = j;
-  return j;
-}
-
-function pageLineHtml(words) {
-  let html = '';
-  let i = 0;
-  while (i < words.length) {
-    const s = words[i][0], a = words[i][1];
-    let j = i;
-    while (j < words.length && words[j][0] === s && words[j][1] === a) j++;
-    const group = words.slice(i, j);
-    const cnt = MP.count[s + ':' + a] || 0;
-    const endsHere = group[group.length - 1][2] >= cnt - 1;
-    const tk = topicIndexFor(s, a);
-    html += '<span class="mp-ayah' + (tk >= 0 ? ' tp-' + tk : '') + '" data-s="' + s + '" data-a="' + a + '"><span class="mp-text">';
-    group.forEach((g, k) => { if (k) html += ' '; html += wordHtml(s, a, g[2]); });
-    html += '</span>';
-    if (endsHere) html += '<span class="mp-num">' + ar(a) + '</span>';
-    html += '</span>';
-    i = j;
-  }
-  return html;
-}
-
-// إخفاء الصفحة لحد ما القياس يخلص: مفيش فلاش بمقاس غلط، وفيه حد أقصى للانتظار
-let mpRevealTimer = 0;
-function mpHidePage() {
-  const f = $('#mushafFrame') || $('#mushafPage');
-  if (f) f.classList.add('mp-measuring');
-  clearTimeout(mpRevealTimer);
-  mpRevealTimer = setTimeout(() => { try { layoutMushafPage(); } catch (e) {} mpRevealPage(); }, 2500);
-}
-function mpRevealPage() {
-  clearTimeout(mpRevealTimer);
-  mpRevealTimer = 0;
-  const f = $('#mushafFrame') || $('#mushafPage');
-  if (f) f.classList.remove('mp-measuring');
-}
-
-// صفحة المصحف: العرض محدود بعرض الشاشة، والخط بيتصغّر لحد ما كل حرف يدخل جوّه البرواز
-function layoutMushafPage() {
-  const el = $('#mushafPage');
-  if (!el) return;
-  el.style.transform = 'none';
-  el.style.height = 'auto';
-  el.classList.toggle('bigpage', !!state.bigPage);
-  if (el.classList.contains('hidden') || el.clientWidth < 40) { el.dataset.needsLayout = '1'; return; }
-  el.dataset.needsLayout = '';
-  const rows = Array.from(el.querySelectorAll('.mp-line'));
-  if (!rows.length) return;
-  const wordRows = rows.filter(r => r.classList.contains('mp-words'));
-  if (!wordRows.length) return;
-  const heads = rows.filter(r => r.classList.contains('mp-head') || r.classList.contains('mp-basmala'));
-  const body = rows.filter(r => heads.indexOf(r) < 0);
-
-  const setFs = v => { el.style.fontSize = v.toFixed(2) + 'px'; };
-  const boxW = () => (wordRows[0] ? wordRows[0].clientWidth : el.clientWidth);
-  const worstW = () => wordRows.reduce((m, r) => Math.max(m, r.scrollWidth), 1);
-
-  // ١) صغّر بالمقاس المطلوب بالحساب (قياس واحد لكل خطوة، مش قياس لكل سطر)
-  let fs = 22;
-  setFs(fs);
-  for (let g = 0; g < 12; g++) {
-    const box = boxW(), worst = worstW();
-    if (worst <= box - 2) break;
-    fs = Math.max(7, fs * ((box - 2) / worst) * 0.995);
-    setFs(fs);
-  }
-  // ٢) كبّر بالراحة لحد آخر مقاس بيدخل، وبعدها تأكيد نهائي بحدود الحروف
-  const cap = state.bigPage ? 34 : 26;
-  for (let g = 0; g < 12 && fs < cap; g++) {
-    const box = boxW(), worst = worstW();
-    if (worst >= box - 6) break;
-    const nf = Math.min(cap, fs * ((box - 4) / worst) * 0.998);
-    if (nf <= fs + 0.1) break;
-    setFs(nf);
-    if (worstW() > boxW() - 2) { setFs(fs); break; }
-    fs = nf;
-  }
-  setFs(fs);
-  const glyphOut = () => wordRows.some(r => {
-    const rng = document.createRange();
-    rng.selectNodeContents(r);
-    const rr = rng.getBoundingClientRect();
-    const rb = r.getBoundingClientRect();
-    return rr.left < rb.left - 0.5 || rr.right > rb.right + 0.5;
-  });
-
-  // توزيع السطور على ارتفاع الشاشة لو فيه مساحة
-  heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; });
-  body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = ''; r.style.margin = '0'; });
-  const rb = $('#readerBody');
-  const availH = rb ? Math.max(200, rb.clientHeight - 40) : 0;
-  if (availH) {
-    let headH = 0;
-    heads.forEach(h => { headH += h.getBoundingClientRect().height; });
-    const slot = Math.max(fs * 1.55, (availH - headH - 40) / Math.max(1, body.length));
-    if (slot > fs * 1.55) body.forEach(r => { r.style.height = slot.toFixed(1) + 'px'; r.style.lineHeight = slot.toFixed(1) + 'px'; });
-  }
-  el.dataset.fs = fs.toFixed(1);
-  el.dataset.out = glyphOut() ? '1' : '0';
-  if (location.search.indexOf('dbg') >= 0) {
-    let d = document.getElementById('dbgBox');
-    if (!d) { d = document.createElement('div'); d.id = 'dbgBox'; d.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:4px;direction:ltr'; document.body.appendChild(d); }
-    const pr = el.getBoundingClientRect();
-    const rr = wordRows.map(r => { const g = document.createRange(); g.selectNodeContents(r); return g.getBoundingClientRect(); });
-    const minL = Math.min.apply(null, rr.map(x => x.left)), maxR = Math.max.apply(null, rr.map(x => x.right));
-    d.textContent = 'fs=' + fs.toFixed(1) + ' box=' + boxW() + ' worst=' + worstW() + ' out=' + (glyphOut() ? 1 : 0) + ' page=' + Math.round(pr.left) + '..' + Math.round(pr.right) + ' glyph=' + Math.round(minL) + '..' + Math.round(maxR) + ' vw=' + innerWidth;
-  }
-}
-
-function fitPageLines() { layoutMushafPage(); }
-
-async function renderLayoutPage(p) {
-  const d = await loadPageLayout(p);
-  const html = d.l.map(item => {
-    if (Array.isArray(item[0])) return '<div class="mp-line mp-words">' + pageLineHtml(item) + '</div>';
-    if (item[0] === 'h') { const s = DATA.quran.surahs[item[1] - 1]; return '<div class="mp-line mp-head">سُورَةُ ' + esc(s.name) + '</div>'; }
-    if (item[0] === 'b') return '<div class="mp-line mp-basmala">' + esc(DATA.quran.basmala || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</div>';
-    return '<div class="mp-line mp-empty">&nbsp;</div>';
-  }).join('');
-  mpHidePage();
-  $('#mushafPage').innerHTML = html;
-  try { if (document.fonts && document.fonts.ready) { await document.fonts.load('30px ' + (getComputedStyle(document.body).getPropertyValue('--quran-font') || 'serif').split(',')[0]); await document.fonts.ready; } } catch (e) {}
-  fitPageLines();
-  mpRevealPage();
-  setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 250);
-  setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 900);
-  setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 2200);
-  applyPageFontBtn();
-}
-
-function fitPageFont() { layoutMushafPage(); }
-
-async function renderMushafPage(p, opts) {
-  opts = opts || {};
-  p = Math.min(Math.max(1, p | 0), 604);
-  state.page = p;
-  try {
-    await renderLayoutPage(p);
-    const nm = pageSurahNames(p);
-    $('#surahTitle').textContent = nm.length === 1 ? 'سورة ' + DATA.quran.surahs[nm[0] - 1].name : 'المصحف';
-    $('#surahSub').textContent = (nm.length > 1 ? nm.map(n => DATA.quran.surahs[n - 1].name).join(' · ') + ' · ' : '') + 'صفحة ' + ar(p) + ' من ' + ar(604);
-    $('#pageLabel').textContent = 'صفحة ' + ar(p) + ' من ' + ar(604);
-    $('#pagePrev').disabled = p <= 1;
-    $('#pageNext').disabled = p >= 604;
-    if (!opts.silent) $('#readerBody').scrollTop = 0;
-    return;
-  } catch (e) {}
-  const lines = DATA.pages.pages[p - 1] || [];
-  const html = [];
-  lines.forEach(item => {
-    if (typeof item[0] === 'string') {
-      if (item[0] === 'h') {
-        const s = DATA.quran.surahs[item[1] - 1];
-        html.push('<div class="mp-line mp-head">سُورَةُ ' + esc(s.name) + '</div>');
-      } else {
-        html.push('<div class="mp-line mp-basmala">' + esc(DATA.quran.basmala || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</div>');
-      }
-      return;
-    }
-    let line = '';
-    item.forEach(run => {
-      for (let gi = run[0]; gi <= run[1]; gi++) {
-        const o = MP.owner[gi]; if (!o) continue;
-        const s = o[0], a = o[1], wi = gi - MP.base[s + ':' + a];
-        if (wi === 0) line += '<span class="mp-ayah" data-s="' + s + '" data-a="' + a + '"><span class="mp-text">';
-        else line += ' ';
-        line += wordHtml(s, a, wi);
-        if (wi === MP.count[s + ':' + a] - 1) line += '</span><span class="mp-num">' + ar(a) + '</span></span>';
-      }
-    });
-    if (line) html.push('<div class="mp-line">' + line + '</div>');
-  });
-  while (html.length < 15) html.push('<div class="mp-line mp-empty"></div>');
-  const jz = (DATA.pages.juz && DATA.pages.juz[p - 1]) || 1;
-  const fnames = pageSurahNames(p);
-  const fname = fnames.length ? DATA.quran.surahs[fnames[0] - 1].name : '';
-  html.push('<div class="mp-foot">الجزء ' + ar(jz) + ' · سورة ' + esc(fname) + ' · ' + ar(p) + '</div>');
-  $('#mushafPage').innerHTML = html.join('');
-  fitPageFont();
-  applyPageFontBtn();
-  state.page = p;
-  const names = pageSurahNames(p);
-  $('#surahTitle').textContent = names.length === 1 ? 'سورة ' + DATA.quran.surahs[names[0] - 1].name : 'المصحف';
-  $('#surahSub').textContent = (names.length > 1 ? names.map(n => DATA.quran.surahs[n - 1].name).join(' · ') + ' · ' : '') +
-    'صفحة ' + ar(p) + ' من ' + ar(604);
-  $('#pageLabel').textContent = 'صفحة ' + ar(p) + ' من ' + ar(604);
-  $('#pagePrev').disabled = p <= 1;
-  $('#pageNext').disabled = p >= 604;
-  markPagePlaying();
-  if (!opts.silent) $('#readerBody').scrollTop = 0;
-  const first = firstAyahOfPage(p);
-  const curPage = MP.ayahPage[state.surah + ':' + state.ayah];
-  if (first && player.mode === 'idle' && curPage !== p) {
-    state.surah = first[0]; state.ayah = first[1]; state.selected = first[1];
-    savePos(); updatePlayerBar(); markPagePlaying();
-  }
-}
-
-function setPageMode(on) {
-  state.pageMode = !!on;
-  store.set('pageMode', state.pageMode);
-  const btn = $('#pageModeBtn');
-  if (btn) { btn.textContent = state.pageMode ? 'آيات' : 'صفحة'; btn.classList.toggle('on', state.pageMode); }
-  $('#basmalaLine').classList.toggle('hidden', state.pageMode || state.surah === 1 || state.surah === 9);
-  $('#ayahsWrap').classList.toggle('hidden', state.pageMode);
-  $('#surahNav').classList.toggle('hidden', state.pageMode);
-  $('#pageNav').classList.toggle('hidden', !state.pageMode);
-  $('#mushafPage').classList.toggle('hidden', !state.pageMode);
-  if ($('#mushafFrame')) $('#mushafFrame').classList.toggle('hidden', !state.pageMode);
-  state.barsShown = false;
-  applyMpBars();
-  if (state.pageMode) requestAnimationFrame(() => layoutMushafPage());
-  if (state.pageMode) {
-    renderMushafPage(pageOfAyah(state.surah, state.ayah));
-  } else {
-    renderAyahs();
-    renderSurahNav();
-    const s = currentSurah();
-    $('#surahTitle').textContent = 'سورة ' + s.name;
-    $('#surahSub').textContent = s.type + ' · ' + ayahWord(s.ayahs.length) + ' · ' + currentReciter().name;
-    requestAnimationFrame(() => { const el = $('#a' + state.ayah); if (el) el.scrollIntoView({ block: 'center' }); });
-    markPlaying(state.ayah);
-  }
-}
-
 
 /* ================= السبحة ================= */
 const SABHA_KEYS = [['tasbih', 'سبحان الله'], ['hamd', 'الحمد لله'], ['takbir', 'الله أكبر'], ['tahlil', 'لا إله إلا الله']];
@@ -2683,21 +2377,9 @@ function openKhatmaPage() {
   if (!k) return;
   const p = khatmaPlan(k);
   const page = Math.min(KHATMA_PAGES, Math.max(1, p.open ? k.read + 1 : p.from));
-  goHome();
-  $('#home').classList.add('hidden');
-  $('#reader').classList.remove('hidden');
-  $('#playerBar').classList.remove('hidden');
-  state.pageMode = true;
-  store.set('pageMode', true);
-  $('#pageModeBtn').textContent = 'آيات';
-  $('#pageNav').classList.remove('hidden');
-  $('#mushafPage').classList.remove('hidden');
-  if ($('#mushafFrame')) $('#mushafFrame').classList.remove('hidden');
-  $('#ayahsWrap').classList.add('hidden');
-  $('#surahNav').classList.add('hidden');
-  $('#basmalaLine').classList.add('hidden');
-  applyMpBars();
-  renderMushafPage(page);
+  const fa = firstAyahOfPage(page) || [1, 1];
+  openSurah(fa[0], fa[1], { top: true });
+  toast('صفحة ' + ar(page) + ' من ' + ar(KHATMA_PAGES) + ' — سورة ' + DATA.quran.surahs[fa[0] - 1].name);
 }
 
 /* ================= خرائط الآيات ================= */
@@ -2997,50 +2679,25 @@ async function init() {
   renderLegendBar();
   loadPart('topics').then(() => {
     renderAyahs();
-    if (state.pageMode) renderMushafPage(state.page);
     if (document.querySelector('#topicList .topic-card')) { renderTopicSelect(); renderTopics(); }
   }).catch(() => {});
   buildWordIndex();
   renderKhatma();
-  if (state.pageMode) {
-    const mb = $('#pageModeBtn');
-    if (mb) { mb.textContent = 'آيات'; mb.classList.add('on'); }
-    $('#pageNav').classList.remove('hidden');
-    $('#mushafPage').classList.remove('hidden');
-    if ($('#mushafFrame')) $('#mushafFrame').classList.remove('hidden');
-    $('#ayahsWrap').classList.add('hidden');
-    $('#surahNav').classList.add('hidden');
-    applyMpBars();
-  }
   switchTab('mushaf');
 
   // فتح سورة من الرابط #s/2/255
   const m = location.hash.match(/^#s\/(\d+)(?:\/(\d+))?/);
   if (m) openSurah(+m[1], m[2] ? +m[2] : 1);
-  // فتح صفحة مصحف من الرابط #p/106
+  // فتح صفحة من الرابط #p/106 — بيفتح أول آية في الصفحة دي
   const mp = location.hash.match(/^#p\/(\d+)/);
   if (mp) {
-    $('#home').classList.add('hidden');
-    $('#reader').classList.remove('hidden');
-    $('#playerBar').classList.remove('hidden');
-    setPageMode(true);
-    renderMushafPage(Math.min(604, Math.max(1, +mp[1])));
-  }
-
-  if (document.fonts && document.fonts.addEventListener) {
-    document.fonts.addEventListener('loadingdone', () => { if (state.pageMode) layoutMushafPage(); });
+    const fa = firstAyahOfPage(Math.min(604, Math.max(1, +mp[1]))) || [1, 1];
+    openSurah(fa[0], fa[1], { top: true });
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    try { if (navigator.serviceWorker) { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {}); } } catch (e) {}
+    try { if (window.caches) { caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {}); } } catch (e) {}
   }
-  let lastW = window.innerWidth;
-  window.addEventListener('resize', () => {
-    const w = window.innerWidth;
-    if (w === lastW) return;
-    lastW = w;
-    if (state.pageMode) renderMushafPage(state.page, { silent: true });
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.pageMode) renderMushafPage(state.page); });
 }
 
 
@@ -3079,7 +2736,7 @@ async function openTopics() {
   if (!DATA.topics) {
     const box = $('#topicList');
     if (box) box.innerHTML = '<p class="muted" style="padding:14px">بيحمّل خريطة المواضيع…</p>';
-    try { await loadPart('topics'); renderAyahs(); if (state.pageMode) renderMushafPage(state.page); } catch (e) {
+    try { await loadPart('topics'); renderAyahs(); } catch (e) {
       if (box) box.innerHTML = '<p class="muted" style="padding:14px">مش قادر يحمّل خريطة المواضيع — اتأكد من النت وافتح التاب تاني.</p>';
       return;
     }
@@ -3198,43 +2855,6 @@ function qiblaListen() {
   } else {
     go();
   }
-}
-
-// وضع الخط الأكبر: الشريطين فوق وتحت يختفوا والصفحة تاخد الشاشة
-function mpBarsHidden() { return !!(state.pageMode && state.bigPage && !state.barsShown); }
-function applyMpBars() {
-  const hide = mpBarsHidden();
-  document.body.classList.toggle('mp-immersive', hide);
-  const b = $('#mpRestoreBtn');
-  if (b) b.classList.toggle('hidden', !(state.pageMode && state.bigPage));
-  if (state.pageMode) {
-    requestAnimationFrame(() => layoutMushafPage());
-    setTimeout(() => { if (state.pageMode) layoutMushafPage(); }, 150);
-  }
-}
-function toggleMpBars() {
-  if (!state.pageMode || !state.bigPage) return;
-  state.barsShown = !state.barsShown;
-  applyMpBars();
-}
-
-function applyPageFontBtn() {
-  const b = $('#pageFontBtn');
-  if (!b) return;
-  b.textContent = state.bigPage ? 'خط أصغر' : 'خط أكبر';
-  b.classList.toggle('on', state.bigPage);
-}
-
-function togglePageFont() {
-  state.bigPage = !state.bigPage;
-  state.barsShown = false;
-  store.set('bigPage', state.bigPage);
-  applyPageFontBtn();
-  applyMpBars();
-  if (state.pageMode) renderMushafPage(state.page, { silent: true });
-  else fitPageFont();
-  applyPageFontBtn();
-  toast(state.bigPage ? 'الخط بقى أكبر — حرّك الصفحة يمين وشمال' : 'رجعت للحجم اللي جوّه الشاشة');
 }
 
 function bindQibla() {
