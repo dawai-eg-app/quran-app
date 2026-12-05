@@ -665,6 +665,8 @@ body.theme-dark .topic-card { background: #16211d; border-color: rgba(143,208,17
 body.theme-dark .qibla-dial { background: radial-gradient(circle at 50% 50%, #16221e, #101815 70%); border-color: rgba(200,170,100,.6); box-shadow: inset 0 0 0 6px rgba(22,33,29,.9); }
 body.theme-dark .qibla-dir { color: #d8c48a; }
 
+.pg-font { margin-inline-start: auto; }
+
 </style>
 </head>
 <body class="theme-light">
@@ -841,6 +843,7 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
       <button type="button" class="pg-btn" id="pagePrev">› السابقة</button>
       <span id="pageLabel" class="pg-label"></span>
       <button type="button" class="pg-btn" id="pageNext">التالية ‹</button>
+      <button type="button" class="pg-btn pg-font" id="pageFontBtn">خط أكبر</button>
     </div>
     <div id="mushafPage" class="mushaf-page hidden"></div>
     <div id="ayahsWrap" class="ayahs"></div>
@@ -944,7 +947,7 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796451049";</script>
+<script>window.__BUILD__="1796451183";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -989,13 +992,21 @@ async function loadData() {
   // لو النسخة المخزّنة قديمة (من غير بيانات الصفحات) نجيبها من الشبكة مباشرة
   if (!b || !b.pages) b = await getJSON('data.json?fresh=' + Date.now());
   DATA.quran = b.quran;
-  DATA.tafsir = b.tafsir;
   DATA.reciters = b.reciters.reciters;
-  DATA.azkar = b.azkar;
   DATA.pages = b.pages;
-  DATA.maps = b.maps;
   DATA.license = b.license;
-  DATA.topics = b.topics;
+}
+
+// تحميل جزء من البيانات عند أول احتياج له (التفسير/الأذكار/المواضيع)
+const partPromises = {};
+function loadPart(name) {
+  if (DATA[name]) return Promise.resolve(DATA[name]);
+  if (partPromises[name]) return partPromises[name];
+  partPromises[name] = fetch(name + '.json?b=' + (window.__BUILD__ || '7'), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('data'); return r.json(); })
+    .then(j => { DATA[name] = j; return j; })
+    .catch(e => { partPromises[name] = null; throw e; });
+  return partPromises[name];
 }
 
 /* ================= الحالة ================= */
@@ -1009,6 +1020,7 @@ const state = {
   surah: 1,
   ayah: 1,
   pageMode: store.get('pageMode', false),
+  bigPage: store.get('bigPage', false),
   page: 1,
   selected: 1,
   pos: store.get('pos', null),
@@ -1493,7 +1505,10 @@ function azkarProgress(sec) {
 }
 function saveAzkarProgress(sec, p) { try { localStorage.setItem(azkarKey(sec), JSON.stringify(p)); } catch (e) {} }
 
-function renderAzkar() {
+async function renderAzkar() {
+  if (!DATA.azkar) {
+    try { await loadPart('azkar'); } catch (e) { $('#azkarSource').textContent = 'مش قادر يحمّل الأذكار — اتأكد من النت'; return; }
+  }
   const items = DATA.azkar.items;
   const sec = state.azkarSec;
   const prog = azkarProgress(sec);
@@ -1621,13 +1636,16 @@ function bind() {
   });
 
   // آية: كشف / تحديد وتشغيل
-  $('#ayahsWrap').addEventListener('click', e => {
+  $('#ayahsWrap').addEventListener('click', async e => {
     const taf = e.target.closest('[data-tafsir]');
     if (taf) {
       const n = +taf.dataset.tafsir;
       const box = $('#t' + n);
       if (box.classList.contains('hidden')) {
-        box.textContent = DATA.tafsir.surahs[state.surah - 1][n - 1] || 'التفسير مش متاح';
+        box.textContent = 'بيحمّل التفسير…';
+        box.classList.remove('hidden');
+        try { await loadPart('tafsir'); } catch (err) { box.textContent = 'مش قادر يحمّل التفسير — اتأكد من النت'; return; }
+        box.textContent = (DATA.tafsir && DATA.tafsir.surahs[state.surah - 1][n - 1]) || 'التفسير مش متاح';
         box.classList.remove('hidden');
         taf.textContent = 'إخفاء التفسير';
       } else {
@@ -1819,6 +1837,8 @@ function bind() {
     if (left === 0) toast('تم ✓');
   });
   bindQibla();
+  const pfb = $('#pageFontBtn');
+  if (pfb) pfb.addEventListener('click', togglePageFont);
   // الخرائط (كودها باقي في الريبو، بس الواجهة مش موجودة — بنربط بس لو العناصر موجودة)
   bindTopics();
   const mapSel = $('#mapSelect');
@@ -1983,6 +2003,7 @@ function markPagePlaying() {
 function fitPageFont() {
   const el = $('#mushafPage');
   if (!el) return;
+  if (state.bigPage) { el.style.fontSize = '15px'; return; }
   const top = el.getBoundingClientRect().top || 0;
   const avail = Math.max(240, window.innerHeight - top - 96);
   const fits = fs => { el.style.fontSize = fs.toFixed(2) + 'px'; return el.scrollHeight <= avail; };
@@ -2030,6 +2051,7 @@ function renderMushafPage(p, opts) {
   html.push('<div class="mp-foot">الجزء ' + ar(jz) + ' · سورة ' + esc(fname) + ' · ' + ar(p) + '</div>');
   $('#mushafPage').innerHTML = html.join('');
   fitPageFont();
+  applyPageFontBtn();
   state.page = p;
   const names = pageSurahNames(p);
   $('#surahTitle').textContent = names.length === 1 ? 'سورة ' + DATA.quran.surahs[names[0] - 1].name : 'المصحف';
@@ -2641,7 +2663,15 @@ function renderTopics() {
   }).join('');
 }
 
-function openTopics() {
+async function openTopics() {
+  if (!DATA.topics) {
+    const box = $('#topicList');
+    if (box) box.innerHTML = '<p class="muted" style="padding:14px">بيحمّل خريطة المواضيع…</p>';
+    try { await loadPart('topics'); } catch (e) {
+      if (box) box.innerHTML = '<p class="muted" style="padding:14px">مش قادر يحمّل خريطة المواضيع — اتأكد من النت وافتح التاب تاني.</p>';
+      return;
+    }
+  }
   renderTopicSelect();
   renderTopics();
 }
@@ -2756,6 +2786,22 @@ function qiblaListen() {
   } else {
     go();
   }
+}
+
+function applyPageFontBtn() {
+  const b = $('#pageFontBtn');
+  if (!b) return;
+  b.textContent = state.bigPage ? 'خط أصغر' : 'خط أكبر';
+  b.classList.toggle('on', state.bigPage);
+}
+
+function togglePageFont() {
+  state.bigPage = !state.bigPage;
+  store.set('bigPage', state.bigPage);
+  applyPageFontBtn();
+  fitPageFont();
+  applyPageFontBtn();
+  toast(state.bigPage ? 'الخط بقى أكبر — اسحب لتحت لتكمل الصفحة' : 'رجعت لـ١٥ سطر كاملين');
 }
 
 function bindQibla() {
