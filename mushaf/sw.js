@@ -1,4 +1,4 @@
-const VERSION = '1796491941';
+const VERSION = '1796492147';
 const CACHE = 'mushaf-' + VERSION;
 const SCOPE = self.registration.scope;
 
