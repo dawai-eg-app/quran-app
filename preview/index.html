@@ -1000,7 +1000,7 @@ body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796466807";</script>
+<script>window.__BUILD__="1796466896";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2099,11 +2099,18 @@ function pageLineHtml(words) {
   return html;
 }
 
+let pageBaseFs = 15;
+
 function fitPageLines() {
   const el = $('#mushafPage');
   if (!el) return;
-  const rows = Array.from(el.querySelectorAll('.mp-line'));
+  let rows = Array.from(el.querySelectorAll('.mp-line'));
   if (!rows.length) return;
+  // احذف الأسطر الفارغة في آخر الصفحة (مالهاش معنى بصري) وخلي اللي في النص
+  while (rows.length && rows[rows.length - 1].classList.contains('mp-empty')) {
+    const last = rows.pop();
+    if (last.parentNode) last.parentNode.removeChild(last);
+  }
   const box = $('#readerBody');
   const avail = Math.max(240, (box ? box.clientHeight : window.innerHeight) - 14);
   const pageW = el.clientWidth || (box ? box.clientWidth - 24 : 340);
@@ -2114,43 +2121,36 @@ function fitPageLines() {
   el.style.marginBottom = gap;
   const heads = rows.filter(r => r.classList.contains('mp-head') || r.classList.contains('mp-basmala'));
   const body = rows.filter(r => heads.indexOf(r) < 0);
+  const wordRows = body.filter(r => r.classList.contains('mp-words'));
   const cs = getComputedStyle(el);
   const innerH = Math.max(140, targetH - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 8);
-  const innerW = Math.max(120, (el.clientWidth || pageW) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 4);
-  let slot = innerH / Math.max(1, body.length);
+  const innerW = Math.max(120, (el.clientWidth || pageW) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 6);
 
   const apply = fs => {
     el.style.fontSize = fs.toFixed(2) + 'px';
     heads.forEach(h => { h.style.height = 'auto'; h.style.lineHeight = ''; h.style.margin = ''; });
-    let headH = 0;
-    heads.forEach(h => { headH += h.getBoundingClientRect().height; });
-    slot = Math.max(10, (innerH - headH) / Math.max(1, body.length));
-    body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; });
+    body.forEach(r => { r.style.height = 'auto'; r.style.lineHeight = '1.2'; r.style.margin = '0'; });
   };
-
-  const wraps = () => body.some(r => r.classList.contains('mp-words') &&
-    (r.scrollHeight > parseFloat(el.style.fontSize) * 2.0 || r.scrollWidth > innerW + 2));
-
-  const fits = fs => {
+  const wraps = fs => {
     apply(fs);
-    if (wraps()) return false;
-    return fs * 1.45 <= slot;
+    return wordRows.some(r => r.scrollWidth > innerW + 2 || r.scrollHeight > fs * 2.0);
   };
-
   let fs = 30;
-  if (!fits(fs)) {
+  if (wraps(fs)) {
     let lo = 7, hi = 30;
-    for (let i = 0; i < 11; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (wraps(mid)) hi = mid; else lo = mid; }
     fs = lo;
   }
+  if (wordRows.length >= 13) pageBaseFs = fs; else fs = Math.min(fs, pageBaseFs);
   apply(fs);
-  el.style.fontSize = fs.toFixed(2) + 'px';
+  let headH = 0;
+  heads.forEach(h => { headH += h.getBoundingClientRect().height; });
+  const slot = Math.max(12, (innerH - headH) / Math.max(1, body.length));
   body.forEach(r => {
     r.style.height = slot.toFixed(1) + 'px';
     r.style.lineHeight = slot.toFixed(1) + 'px';
-    r.style.margin = '0';
   });
-  if (state.bigPage) { el.style.fontSize = Math.min(fs, 15).toFixed(2) + 'px'; }
+  if (state.bigPage) { el.style.fontSize = Math.max(fs, 15).toFixed(2) + 'px'; }
 }
 
 async function renderLayoutPage(p) {
