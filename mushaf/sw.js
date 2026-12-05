@@ -1,9 +1,10 @@
-const VERSION = '1796491422';
+const VERSION = '1796491603';
 const CACHE = 'mushaf-' + VERSION;
 const SCOPE = self.registration.scope;
 
 // الصفحة الأساسية + الملفات الثابتة + البيانات (عشان المصحف والتفسير يشتغلوا أوفلاين)
-const SHELL = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+const SHELL = ['index.html', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png'];
 const DATA = ['data.json', 'tafsir.json', 'azkar.json', 'topics.json'];
 
 self.addEventListener('install', e => {
