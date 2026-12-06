@@ -1555,8 +1555,10 @@ const RULES = {
 function applyTheme() {
   document.body.classList.toggle('theme-dark', state.theme === 'dark');
   document.body.classList.toggle('theme-light', state.theme !== 'dark');
-  const ic = state.theme === 'dark' ? '☀️' : '🌙';
-  ['#themeBtn', '#themeBtnReader'].forEach(s => { const b = $(s); if (b) b.textContent = ic; });
+  const ic = state.theme === 'dark'
+    ? '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>'
+    : '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+  ['#themeBtn', '#themeBtnReader'].forEach(s => { const b = $(s); if (b) b.innerHTML = ic; });
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#101614' : '#0f5132');
 }
