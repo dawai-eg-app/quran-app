@@ -1,0 +1,14 @@
+{
+  "collections": [
+    {"id":"nawawi","name":"الأربعون النووية","short":"النووية","tag":"٤٢ حديثًا","meta":"الإمام يحيى النووي","icon":"📜","edition":"ara-nawawi"},
+    {"id":"qudsi","name":"الأربعون القدسية","short":"القدسية","tag":"٤٠ حديثًا","meta":"أحاديث قدسية","icon":"📖","edition":"ara-qudsi"},
+    {"id":"bukhari","name":"صحيح البخاري","short":"البخاري","tag":"٧٬٥٨٩ حديثًا","meta":"الإمام محمد البخاري","icon":"📗","edition":"ara-bukhari"},
+    {"id":"muslim","name":"صحيح مسلم","short":"مسلم","tag":"٧٬٥٦٣ حديثًا","meta":"الإمام مسلم بن الحجاج","icon":"📘","edition":"ara-muslim"},
+    {"id":"abudawud","name":"سنن أبي داود","short":"أبو داود","tag":"٥٬٢٧٤ حديثًا","meta":"الإمام أبو داود السجستاني","icon":"📙","edition":"ara-abudawud"},
+    {"id":"tirmidhi","name":"سنن الترمذي","short":"الترمذي","tag":"٣٬٩٩٨ حديثًا","meta":"الإمام أبو عيسى الترمذي","icon":"📕","edition":"ara-tirmidhi"},
+    {"id":"nasai","name":"سنن النسائي","short":"النسائي","tag":"٥٬٧٦٥ حديثًا","meta":"الإمام النسائي","icon":"📒","edition":"ara-nasai"},
+    {"id":"ibnmajah","name":"سنن ابن ماجه","short":"ابن ماجه","tag":"٤٬٣٤٣ حديثًا","meta":"الإمام ابن ماجه القزويني","icon":"📓","edition":"ara-ibnmajah"},
+    {"id":"malik","name":"موطأ مالك","short":"الموطأ","tag":"١٬٨٥٨ حديثًا","meta":"الإمام مالك بن أنس","icon":"📔","edition":"ara-malik"}
+  ],
+  "note": "النصوص العربية كاملة بالتشكيل والسند من مجموعة أحاديث مفتوحة المصدر (fawazahmed0/hadith-api). كل كتاب بيتحمّل أول مرة بس وبعدها بيتحفظ على الموبايل."
+}
