@@ -3504,16 +3504,27 @@ function openStory(id) {
   docMore();
 }
 
-function openStoryVerses(id) {
+async function openStoryVerses(id) {
   const p = storyById(id);
   if (!p) return;
-  const verses = (p.verses || []).map(v => {
-    const surah = DATA.quran.surahs[v.s - 1];
-    const segs = surah.ayahs ? surah.ayahs[v.a - 1] : [];
-    const txt = (segs || []).map(x => x[1]).join('');
-    return `<div class="doc-ayah">${esc(txt)} <span style="font-family:var(--ui-font);font-size:11px;opacity:.75">﴿${esc(surah.name)}: ${ar(v.a)}﴾</span></div>`;
-  }).join('');
-  openDoc(p.name, 'الآيات التي ورد فيها ذكره', (verses || '<p class="muted">—</p>') +
+  if (!DATA.quran) {
+    try { DATA.quran = (await getJSON('data.json')).quran; } catch (e) {}
+  }
+  if (!DATA.quran) {
+    openDoc(p.name, 'الآيات التي ورد فيها ذكره', '<p class="muted">مش قادر يحمّل نص القرآن — اتأكد من النت وافتح الصفحة تاني</p>');
+    return;
+  }
+  const items = (p.verses || []).map(v => {
+    const si = Array.isArray(v) ? v[0] : (v && v.s);
+    const ai = Array.isArray(v) ? v[1] : (v && v.a);
+    const surah = DATA.quran.surahs[si - 1];
+    if (!surah) return '';
+    const segs = (surah.ayahs && surah.ayahs[ai - 1]) || [];
+    const txt = segs.map(x => x[1]).join('');
+    if (!txt) return '';
+    return `<div class="doc-ayah">${esc(txt)} <span style="font-family:var(--ui-font);font-size:11px;opacity:.75">\uFD3F${esc(surah.name)}: ${ar(ai)}\uFD3E</span></div>`;
+  }).filter(Boolean).join('');
+  openDoc(p.name, 'الآيات التي ورد فيها ذكره', (items || '<p class="muted">—</p>') +
     `<p class="doc-src">نص القرآن الكريم من مشروع تنزيل (Tanzil) بلا أي تغيير.</p>`);
 }
 
