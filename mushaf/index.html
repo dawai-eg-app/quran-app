@@ -702,22 +702,22 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 .mushaf-page .mp-line { flex: 0 0 auto; white-space: nowrap; }
 
 /* ===== ألوان المواضيع ===== */
-.ayah.tp-0 { background: rgba(15,81,50,.055); }
-.ayah.tp-1 { background: rgba(21,101,192,.055); }
-.ayah.tp-2 { background: rgba(168,132,58,.08); }
-.ayah.tp-3 { background: rgba(123,31,162,.055); }
-.ayah.tp-4 { background: rgba(0,121,107,.055); }
-.ayah.tp-5 { background: rgba(194,24,91,.05); }
-.ayah.tp-6 { background: rgba(93,64,55,.055); }
-.ayah.tp-7 { background: rgba(40,53,147,.055); }
+.ayah.tp-0 { background: rgba(15,81,50,0.151); }
+.ayah.tp-1 { background: rgba(21,101,192,0.151); }
+.ayah.tp-2 { background: rgba(168,132,58,0.220); }
+.ayah.tp-3 { background: rgba(123,31,162,0.151); }
+.ayah.tp-4 { background: rgba(0,121,107,0.151); }
+.ayah.tp-5 { background: rgba(194,24,91,0.138); }
+.ayah.tp-6 { background: rgba(93,64,55,0.151); }
+.ayah.tp-7 { background: rgba(40,53,147,0.151); }
 .ayah[class*="tp-"] { border-inline-start: 3px solid rgba(15,81,50,.30); }
-.ayah.tp-1 { border-inline-start-color: rgba(21,101,192,.35); }
-.ayah.tp-2 { border-inline-start-color: rgba(168,132,58,.45); }
-.ayah.tp-3 { border-inline-start-color: rgba(123,31,162,.35); }
-.ayah.tp-4 { border-inline-start-color: rgba(0,121,107,.35); }
-.ayah.tp-5 { border-inline-start-color: rgba(194,24,91,.30); }
-.ayah.tp-6 { border-inline-start-color: rgba(93,64,55,.32); }
-.ayah.tp-7 { border-inline-start-color: rgba(40,53,147,.35); }
+.ayah.tp-1 { border-inline-start-color: rgba(21,101,192,0.51); }
+.ayah.tp-2 { border-inline-start-color: rgba(168,132,58,0.62); }
+.ayah.tp-3 { border-inline-start-color: rgba(123,31,162,0.51); }
+.ayah.tp-4 { border-inline-start-color: rgba(0,121,107,0.51); }
+.ayah.tp-5 { border-inline-start-color: rgba(194,24,91,0.43); }
+.ayah.tp-6 { border-inline-start-color: rgba(93,64,55,0.46); }
+.ayah.tp-7 { border-inline-start-color: rgba(40,53,147,0.51); }
 .mp-ayah[class*="tp-"] { border-radius: 4px; }
 body.theme-dark .ayah.tp-0, body.theme-dark .mp-ayah.tp-0 { background: rgba(143,208,174,.14); }
 body.theme-dark .ayah.tp-1, body.theme-dark .mp-ayah.tp-1 { background: rgba(144,202,249,.14); }
@@ -993,6 +993,148 @@ body.theme-dark .smode.on { background: var(--accent); color: #0b1512; }
 
 #home[data-tab]:not([data-tab="mushaf"]) .hero-prayer { display: none; }
 .had-ic svg { width: 26px; height: 26px; color: var(--accent); }
+
+/* ===== إعدادات القارئ الجديدة ===== */
+.set-sec { margin: 14px 0 6px; }
+.set-sec > h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .2px; }
+.set-sec .switch-row { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin: 0 0 8px; padding: 10px 12px; }
+body.theme-dark .set-sec .switch-row { background: var(--card-dark, #12211c); }
+.seg { display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 5px; }
+body.theme-dark .seg { background: var(--card-dark, #12211c); }
+.seg button { flex: 1; border: 0; background: transparent; font: inherit; font-size: 13px; padding: 8px 4px; border-radius: 9px; color: var(--ink, #23302c); cursor: pointer; }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 700; }
+.seg-hint { font-size: 11.5px; color: var(--muted); margin: 6px 2px 0; line-height: 1.5; }
+
+/* إطار الصفحة */
+#ayahsWrap.frm-simple { border: 1px solid rgba(12,70,58,.16); border-radius: 12px; padding: 10px 12px; }
+#ayahsWrap.frm-ornate { border: 1px solid rgba(168,132,58,.45); border-radius: 14px; padding: 12px 14px; position: relative; background: rgba(168,132,58,.035); }
+#ayahsWrap.frm-ornate::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(168,132,58,.28); border-radius: 10px; pointer-events: none; }
+#ayahsWrap.frm-ornate::after { content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle at 2px 2px, rgba(168,132,58,.6) 0 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 2px) 2px, rgba(168,132,58,.6) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 2px calc(100% - 2px), rgba(168,132,58,.6) 0 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 2px) calc(100% - 2px), rgba(168,132,58,.6) 0 2.5px, transparent 3px); }
+body.theme-dark #ayahsWrap.frm-ornate { border-color: rgba(216,196,138,.5); background: rgba(216,196,138,.05); }
+body.theme-dark #ayahsWrap.frm-ornate::before { border-color: rgba(216,196,138,.3); }
+
+/* ظل حواف الصفحة */
+#ayahsWrap.edge-shadow { box-shadow: inset 0 16px 20px -16px rgba(0,0,0,.35), inset 0 -16px 20px -16px rgba(0,0,0,.35); }
+
+/* إخفاء أزرار الأدوات تحت الآية */
+#ayahsWrap.no-tools .ayah-tools { display: none; }
+
+/* شريط السطوع */
+.bright-strip { position: absolute; inset-block: 0; inset-inline-end: 0; width: 26px; z-index: 40; touch-action: none; }
+.bright-strip::after { content: ''; position: absolute; inset-block: 20%; inset-inline-end: 3px; width: 3px; border-radius: 99px; background: rgba(168,132,58,.35); }
+.bright-strip.hidden { display: none; }
+
+/* إخفاء الأشرطة بالتمرير */
+#reader.bars-hidden .reader-topbar { transform: translateY(-110%); transition: transform .22s ease; }
+#reader.bars-hidden #fontBar, #reader.bars-hidden #legendBar { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.reader-topbar { transition: transform .22s ease; }
+#fontBar, #legendBar { transition: opacity .2s ease; }
+
+/* مفتاح ألوان المواضيع */
+.tp-legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-chip { display: flex; align-items: center; gap: 6px; font-size: 12.5px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; }
+body.theme-dark .tp-chip { background: var(--card-dark, #12211c); }
+.tp-chip i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tp-list { list-style: none; margin: 0; padding: 0; }
+.tp-list li { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.tp-list li i { width: 14px; height: 14px; border-radius: 4px; flex: 0 0 auto; }
+
+.ayah.tp2-0-0, .mp-ayah.tp2-0-0 { background: rgba(15,81,50,0.130); border-inline-start: 5px solid rgba(15,81,50,0.45); }
+.ayah.tp2-0-1, .mp-ayah.tp2-0-1 { background: rgba(15,81,50,0.190); border-inline-start: 5px solid rgba(15,81,50,0.55); }
+.ayah.tp2-0-2, .mp-ayah.tp2-0-2 { background: rgba(15,81,50,0.250); border-inline-start: 5px solid rgba(15,81,50,0.65); }
+.ayah.tp2-1-0, .mp-ayah.tp2-1-0 { background: rgba(21,101,192,0.130); border-inline-start: 5px solid rgba(21,101,192,0.45); }
+.ayah.tp2-1-1, .mp-ayah.tp2-1-1 { background: rgba(21,101,192,0.190); border-inline-start: 5px solid rgba(21,101,192,0.55); }
+.ayah.tp2-1-2, .mp-ayah.tp2-1-2 { background: rgba(21,101,192,0.250); border-inline-start: 5px solid rgba(21,101,192,0.65); }
+.ayah.tp2-2-0, .mp-ayah.tp2-2-0 { background: rgba(168,132,58,0.130); border-inline-start: 5px solid rgba(168,132,58,0.45); }
+.ayah.tp2-2-1, .mp-ayah.tp2-2-1 { background: rgba(168,132,58,0.190); border-inline-start: 5px solid rgba(168,132,58,0.55); }
+.ayah.tp2-2-2, .mp-ayah.tp2-2-2 { background: rgba(168,132,58,0.250); border-inline-start: 5px solid rgba(168,132,58,0.65); }
+.ayah.tp2-3-0, .mp-ayah.tp2-3-0 { background: rgba(123,31,162,0.130); border-inline-start: 5px solid rgba(123,31,162,0.45); }
+.ayah.tp2-3-1, .mp-ayah.tp2-3-1 { background: rgba(123,31,162,0.190); border-inline-start: 5px solid rgba(123,31,162,0.55); }
+.ayah.tp2-3-2, .mp-ayah.tp2-3-2 { background: rgba(123,31,162,0.250); border-inline-start: 5px solid rgba(123,31,162,0.65); }
+.ayah.tp2-4-0, .mp-ayah.tp2-4-0 { background: rgba(0,121,107,0.130); border-inline-start: 5px solid rgba(0,121,107,0.45); }
+.ayah.tp2-4-1, .mp-ayah.tp2-4-1 { background: rgba(0,121,107,0.190); border-inline-start: 5px solid rgba(0,121,107,0.55); }
+.ayah.tp2-4-2, .mp-ayah.tp2-4-2 { background: rgba(0,121,107,0.250); border-inline-start: 5px solid rgba(0,121,107,0.65); }
+.ayah.tp2-5-0, .mp-ayah.tp2-5-0 { background: rgba(194,24,91,0.130); border-inline-start: 5px solid rgba(194,24,91,0.45); }
+.ayah.tp2-5-1, .mp-ayah.tp2-5-1 { background: rgba(194,24,91,0.190); border-inline-start: 5px solid rgba(194,24,91,0.55); }
+.ayah.tp2-5-2, .mp-ayah.tp2-5-2 { background: rgba(194,24,91,0.250); border-inline-start: 5px solid rgba(194,24,91,0.65); }
+.ayah.tp2-6-0, .mp-ayah.tp2-6-0 { background: rgba(93,64,55,0.130); border-inline-start: 5px solid rgba(93,64,55,0.45); }
+.ayah.tp2-6-1, .mp-ayah.tp2-6-1 { background: rgba(93,64,55,0.190); border-inline-start: 5px solid rgba(93,64,55,0.55); }
+.ayah.tp2-6-2, .mp-ayah.tp2-6-2 { background: rgba(93,64,55,0.250); border-inline-start: 5px solid rgba(93,64,55,0.65); }
+.ayah.tp2-7-0, .mp-ayah.tp2-7-0 { background: rgba(40,53,147,0.130); border-inline-start: 5px solid rgba(40,53,147,0.45); }
+.ayah.tp2-7-1, .mp-ayah.tp2-7-1 { background: rgba(40,53,147,0.190); border-inline-start: 5px solid rgba(40,53,147,0.55); }
+.ayah.tp2-7-2, .mp-ayah.tp2-7-2 { background: rgba(40,53,147,0.250); border-inline-start: 5px solid rgba(40,53,147,0.65); }
+body.theme-dark .ayah.tp2-0-0, body.theme-dark .mp-ayah.tp2-0-0 { background: rgba(143,208,174,0.120); border-inline-start-color: rgba(143,208,174,0.62); }
+body.theme-dark .ayah.tp2-0-1, body.theme-dark .mp-ayah.tp2-0-1 { background: rgba(143,208,174,0.170); border-inline-start-color: rgba(143,208,174,0.62); }
+body.theme-dark .ayah.tp2-0-2, body.theme-dark .mp-ayah.tp2-0-2 { background: rgba(143,208,174,0.220); border-inline-start-color: rgba(143,208,174,0.62); }
+body.theme-dark .ayah.tp2-1-0, body.theme-dark .mp-ayah.tp2-1-0 { background: rgba(144,202,249,0.120); border-inline-start-color: rgba(144,202,249,0.62); }
+body.theme-dark .ayah.tp2-1-1, body.theme-dark .mp-ayah.tp2-1-1 { background: rgba(144,202,249,0.170); border-inline-start-color: rgba(144,202,249,0.62); }
+body.theme-dark .ayah.tp2-1-2, body.theme-dark .mp-ayah.tp2-1-2 { background: rgba(144,202,249,0.220); border-inline-start-color: rgba(144,202,249,0.62); }
+body.theme-dark .ayah.tp2-2-0, body.theme-dark .mp-ayah.tp2-2-0 { background: rgba(216,196,138,0.120); border-inline-start-color: rgba(216,196,138,0.62); }
+body.theme-dark .ayah.tp2-2-1, body.theme-dark .mp-ayah.tp2-2-1 { background: rgba(216,196,138,0.170); border-inline-start-color: rgba(216,196,138,0.62); }
+body.theme-dark .ayah.tp2-2-2, body.theme-dark .mp-ayah.tp2-2-2 { background: rgba(216,196,138,0.220); border-inline-start-color: rgba(216,196,138,0.62); }
+body.theme-dark .ayah.tp2-3-0, body.theme-dark .mp-ayah.tp2-3-0 { background: rgba(206,147,216,0.120); border-inline-start-color: rgba(206,147,216,0.62); }
+body.theme-dark .ayah.tp2-3-1, body.theme-dark .mp-ayah.tp2-3-1 { background: rgba(206,147,216,0.170); border-inline-start-color: rgba(206,147,216,0.62); }
+body.theme-dark .ayah.tp2-3-2, body.theme-dark .mp-ayah.tp2-3-2 { background: rgba(206,147,216,0.220); border-inline-start-color: rgba(206,147,216,0.62); }
+body.theme-dark .ayah.tp2-4-0, body.theme-dark .mp-ayah.tp2-4-0 { background: rgba(128,203,196,0.120); border-inline-start-color: rgba(128,203,196,0.62); }
+body.theme-dark .ayah.tp2-4-1, body.theme-dark .mp-ayah.tp2-4-1 { background: rgba(128,203,196,0.170); border-inline-start-color: rgba(128,203,196,0.62); }
+body.theme-dark .ayah.tp2-4-2, body.theme-dark .mp-ayah.tp2-4-2 { background: rgba(128,203,196,0.220); border-inline-start-color: rgba(128,203,196,0.62); }
+body.theme-dark .ayah.tp2-5-0, body.theme-dark .mp-ayah.tp2-5-0 { background: rgba(244,143,177,0.120); border-inline-start-color: rgba(244,143,177,0.62); }
+body.theme-dark .ayah.tp2-5-1, body.theme-dark .mp-ayah.tp2-5-1 { background: rgba(244,143,177,0.170); border-inline-start-color: rgba(244,143,177,0.62); }
+body.theme-dark .ayah.tp2-5-2, body.theme-dark .mp-ayah.tp2-5-2 { background: rgba(244,143,177,0.220); border-inline-start-color: rgba(244,143,177,0.62); }
+body.theme-dark .ayah.tp2-6-0, body.theme-dark .mp-ayah.tp2-6-0 { background: rgba(188,170,164,0.120); border-inline-start-color: rgba(188,170,164,0.62); }
+body.theme-dark .ayah.tp2-6-1, body.theme-dark .mp-ayah.tp2-6-1 { background: rgba(188,170,164,0.170); border-inline-start-color: rgba(188,170,164,0.62); }
+body.theme-dark .ayah.tp2-6-2, body.theme-dark .mp-ayah.tp2-6-2 { background: rgba(188,170,164,0.220); border-inline-start-color: rgba(188,170,164,0.62); }
+body.theme-dark .ayah.tp2-7-0, body.theme-dark .mp-ayah.tp2-7-0 { background: rgba(159,168,218,0.120); border-inline-start-color: rgba(159,168,218,0.62); }
+body.theme-dark .ayah.tp2-7-1, body.theme-dark .mp-ayah.tp2-7-1 { background: rgba(159,168,218,0.170); border-inline-start-color: rgba(159,168,218,0.62); }
+body.theme-dark .ayah.tp2-7-2, body.theme-dark .mp-ayah.tp2-7-2 { background: rgba(159,168,218,0.220); border-inline-start-color: rgba(159,168,218,0.62); }
+
+/* تفصيل ٢: لون لكل موضوع فرعي (٢٠ لونًا) */
+/* تفصيل ٢: لون لكل موضوع فرعي (٢٠ لونًا) */
+.ayah.tp3-0, .mp-ayah.tp3-0 { background: hsla(0,64%,46%,0.15); border-inline-start: 4px solid hsla(0,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-0, body.theme-dark .mp-ayah.tp3-0 { background: hsla(0,62%,62%,0.20); border-inline-start-color: hsla(0,72%,70%,0.7); }
+.ayah.tp3-1, .mp-ayah.tp3-1 { background: hsla(138,64%,46%,0.15); border-inline-start: 4px solid hsla(138,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-1, body.theme-dark .mp-ayah.tp3-1 { background: hsla(138,62%,62%,0.20); border-inline-start-color: hsla(138,72%,70%,0.7); }
+.ayah.tp3-2, .mp-ayah.tp3-2 { background: hsla(275,64%,46%,0.15); border-inline-start: 4px solid hsla(275,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-2, body.theme-dark .mp-ayah.tp3-2 { background: hsla(275,62%,62%,0.20); border-inline-start-color: hsla(275,72%,70%,0.7); }
+.ayah.tp3-3, .mp-ayah.tp3-3 { background: hsla(53,64%,46%,0.15); border-inline-start: 4px solid hsla(53,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-3, body.theme-dark .mp-ayah.tp3-3 { background: hsla(53,62%,62%,0.20); border-inline-start-color: hsla(53,72%,70%,0.7); }
+.ayah.tp3-4, .mp-ayah.tp3-4 { background: hsla(190,64%,46%,0.15); border-inline-start: 4px solid hsla(190,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-4, body.theme-dark .mp-ayah.tp3-4 { background: hsla(190,62%,62%,0.20); border-inline-start-color: hsla(190,72%,70%,0.7); }
+.ayah.tp3-5, .mp-ayah.tp3-5 { background: hsla(328,64%,46%,0.15); border-inline-start: 4px solid hsla(328,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-5, body.theme-dark .mp-ayah.tp3-5 { background: hsla(328,62%,62%,0.20); border-inline-start-color: hsla(328,72%,70%,0.7); }
+.ayah.tp3-6, .mp-ayah.tp3-6 { background: hsla(105,64%,46%,0.15); border-inline-start: 4px solid hsla(105,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-6, body.theme-dark .mp-ayah.tp3-6 { background: hsla(105,62%,62%,0.20); border-inline-start-color: hsla(105,72%,70%,0.7); }
+.ayah.tp3-7, .mp-ayah.tp3-7 { background: hsla(243,64%,46%,0.15); border-inline-start: 4px solid hsla(243,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-7, body.theme-dark .mp-ayah.tp3-7 { background: hsla(243,62%,62%,0.20); border-inline-start-color: hsla(243,72%,70%,0.7); }
+.ayah.tp3-8, .mp-ayah.tp3-8 { background: hsla(20,64%,46%,0.15); border-inline-start: 4px solid hsla(20,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-8, body.theme-dark .mp-ayah.tp3-8 { background: hsla(20,62%,62%,0.20); border-inline-start-color: hsla(20,72%,70%,0.7); }
+.ayah.tp3-9, .mp-ayah.tp3-9 { background: hsla(158,64%,46%,0.15); border-inline-start: 4px solid hsla(158,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-9, body.theme-dark .mp-ayah.tp3-9 { background: hsla(158,62%,62%,0.20); border-inline-start-color: hsla(158,72%,70%,0.7); }
+.ayah.tp3-10, .mp-ayah.tp3-10 { background: hsla(295,64%,46%,0.15); border-inline-start: 4px solid hsla(295,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-10, body.theme-dark .mp-ayah.tp3-10 { background: hsla(295,62%,62%,0.20); border-inline-start-color: hsla(295,72%,70%,0.7); }
+.ayah.tp3-11, .mp-ayah.tp3-11 { background: hsla(73,64%,46%,0.15); border-inline-start: 4px solid hsla(73,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-11, body.theme-dark .mp-ayah.tp3-11 { background: hsla(73,62%,62%,0.20); border-inline-start-color: hsla(73,72%,70%,0.7); }
+.ayah.tp3-12, .mp-ayah.tp3-12 { background: hsla(210,64%,46%,0.15); border-inline-start: 4px solid hsla(210,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-12, body.theme-dark .mp-ayah.tp3-12 { background: hsla(210,62%,62%,0.20); border-inline-start-color: hsla(210,72%,70%,0.7); }
+.ayah.tp3-13, .mp-ayah.tp3-13 { background: hsla(348,64%,46%,0.15); border-inline-start: 4px solid hsla(348,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-13, body.theme-dark .mp-ayah.tp3-13 { background: hsla(348,62%,62%,0.20); border-inline-start-color: hsla(348,72%,70%,0.7); }
+.ayah.tp3-14, .mp-ayah.tp3-14 { background: hsla(125,64%,46%,0.15); border-inline-start: 4px solid hsla(125,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-14, body.theme-dark .mp-ayah.tp3-14 { background: hsla(125,62%,62%,0.20); border-inline-start-color: hsla(125,72%,70%,0.7); }
+.ayah.tp3-15, .mp-ayah.tp3-15 { background: hsla(263,64%,46%,0.15); border-inline-start: 4px solid hsla(263,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-15, body.theme-dark .mp-ayah.tp3-15 { background: hsla(263,62%,62%,0.20); border-inline-start-color: hsla(263,72%,70%,0.7); }
+.ayah.tp3-16, .mp-ayah.tp3-16 { background: hsla(40,64%,46%,0.15); border-inline-start: 4px solid hsla(40,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-16, body.theme-dark .mp-ayah.tp3-16 { background: hsla(40,62%,62%,0.20); border-inline-start-color: hsla(40,72%,70%,0.7); }
+.ayah.tp3-17, .mp-ayah.tp3-17 { background: hsla(178,64%,46%,0.15); border-inline-start: 4px solid hsla(178,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-17, body.theme-dark .mp-ayah.tp3-17 { background: hsla(178,62%,62%,0.20); border-inline-start-color: hsla(178,72%,70%,0.7); }
+.ayah.tp3-18, .mp-ayah.tp3-18 { background: hsla(315,64%,46%,0.15); border-inline-start: 4px solid hsla(315,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-18, body.theme-dark .mp-ayah.tp3-18 { background: hsla(315,62%,62%,0.20); border-inline-start-color: hsla(315,72%,70%,0.7); }
+.ayah.tp3-19, .mp-ayah.tp3-19 { background: hsla(93,64%,46%,0.15); border-inline-start: 4px solid hsla(93,60%,42%,0.6); }
+body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla(93,62%,62%,0.20); border-inline-start-color: hsla(93,72%,70%,0.7); }
 </style>
 </head>
 <body class="theme-light">
@@ -1224,6 +1366,7 @@ body.theme-dark .smode.on { background: var(--accent); color: #0b1512; }
   </div>
 
   <div id="legendBar" class="legend-bar"></div>
+  <div id="brightStrip" class="bright-strip hidden" aria-hidden="true"></div>
 
   <main id="readerBody" class="reader-body">
     <div id="basmalaLine" class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
@@ -1322,25 +1465,81 @@ body.theme-dark .smode.on { background: var(--accent); color: #0b1512; }
   <button type="button" class="ghost" id="closeReciterBtn">إغلاق</button>
 </div>
 
-<div id="settingsSheet" class="sheet hidden" role="dialog" aria-label="إعدادات القراءة">
+<div id="settingsSheet" class="sheet hidden" role="dialog" aria-label="إعدادات القارئ">
   <div class="sheet-handle"></div>
-  <h3 class="sheet-title">إعدادات القراءة</h3>
+  <h3 class="sheet-title">إعدادات القارئ</h3>
   <div class="font-row">
     <button type="button" class="icon-btn big" id="fontMinus">−</button>
     <div class="font-preview" id="fontPreview">بِسْمِ ٱللَّهِ</div>
     <button type="button" class="icon-btn big" id="fontPlus">+</button>
   </div>
-  <div class="switch-row">
-    <span>تلوين أحكام التجويد</span>
-    <button type="button" class="switch on" id="tajweedSwitch" aria-pressed="true"><i></i></button>
+
+  <div class="set-sec">
+    <h4>شكل الصفحة</h4>
+    <div class="seg" id="frameSeg">
+      <button type="button" data-frame="ornate">مزخرف</button>
+      <button type="button" data-frame="simple">بسيط</button>
+      <button type="button" data-frame="none">بدون إطار</button>
+    </div>
+    <div class="switch-row" style="margin-top:8px">
+      <span>ظل حواف الصفحات</span>
+      <button type="button" class="switch" id="edgeShadowSwitch" aria-pressed="false"><i></i></button>
+    </div>
   </div>
-  <div class="switch-row">
-    <span>إخفاء نص الآيات (وضع الحفظ)</span>
-    <button type="button" class="switch" id="hideSwitch" aria-pressed="false"><i></i></button>
+
+  <div class="set-sec">
+    <h4>التلوين الموضوعي للآيات</h4>
+    <div class="seg" id="topicSeg">
+      <button type="button" data-td="0">إيقاف</button>
+      <button type="button" data-td="1">تفصيل ١</button>
+      <button type="button" data-td="2">تفصيل ٢</button>
+    </div>
+    <p class="seg-hint" id="topicHint"></p>
+    <button type="button" class="ghost" id="topicLegendBtn">مفتاح ألوان المواضيع</button>
   </div>
-  <button type="button" class="ghost" id="legendBtn">مفتاح ألوان التجويد</button>
+
+  <div class="set-sec">
+    <h4>أدوات الدراسة والتفسير</h4>
+    <div class="switch-row">
+      <span>أزرار الأدوات تحت الآية (تفسير / أسباب النزول / متشابهات)</span>
+      <button type="button" class="switch on" id="toolsSwitch" aria-pressed="true"><i></i></button>
+    </div>
+    <div class="switch-row">
+      <span>تلوين أحكام التجويد</span>
+      <button type="button" class="switch on" id="tajweedSwitch" aria-pressed="true"><i></i></button>
+    </div>
+    <div class="switch-row">
+      <span>إخفاء نص الآيات (وضع الحفظ)</span>
+      <button type="button" class="switch" id="hideSwitch" aria-pressed="false"><i></i></button>
+    </div>
+    <button type="button" class="ghost" id="legendBtn">مفتاح ألوان التجويد</button>
+  </div>
+
+  <div class="set-sec">
+    <h4>الشاشة وواجهة القارئ</h4>
+    <div class="switch-row">
+      <span>إبقاء الشاشة مضيئة أثناء القراءة</span>
+      <button type="button" class="switch" id="awakeSwitch" aria-pressed="false"><i></i></button>
+    </div>
+    <div class="switch-row">
+      <span>تغيير السطوع بالسحب على حرف الشاشة</span>
+      <button type="button" class="switch" id="brightSwitch" aria-pressed="false"><i></i></button>
+    </div>
+    <div class="switch-row">
+      <span>إخفاء الشريط العلوي عند التمرير</span>
+      <button type="button" class="switch" id="autoHideSwitch" aria-pressed="false"><i></i></button>
+    </div>
+  </div>
+
   <button type="button" class="ghost" id="reciterOpenBtn">تغيير القارئ</button>
   <button type="button" class="ghost" id="closeSettingsBtn">تم</button>
+</div>
+
+<div id="topicLegendSheet" class="sheet hidden" role="dialog" aria-label="مفتاح ألوان المواضيع">
+  <div class="sheet-handle"></div>
+  <h3 class="sheet-title">مفتاح ألوان المواضيع</h3>
+  <div id="topicLegendBody"></div>
+  <button type="button" class="ghost" id="closeTopicLegendBtn">إغلاق</button>
 </div>
 
 <div id="legendSheet" class="sheet hidden" role="dialog" aria-label="مفتاح ألوان التجويد">
@@ -1360,7 +1559,7 @@ body.theme-dark .smode.on { background: var(--accent); color: #0b1512; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796494296";</script>
+<script>window.__BUILD__="1796671839";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1500,6 +1699,14 @@ const state = {
   hide: store.get('hide', false),
   legendBar: store.get('legendBar', true),
   tajweed: store.get('tajweed', true),
+  topicDetail: store.get('topicDetail', 1),
+  frame: store.get('frame', 'ornate'),
+  edgeShadow: store.get('edgeShadow', false),
+  ayahTools: store.get('ayahTools', true),
+  keepAwake: store.get('keepAwake', false),
+  brightDrag: store.get('brightDrag', false),
+  bright: store.get('bright', 1),
+  autoHide: store.get('autoHide', false),
   surah: 1,
   ayah: 1,
   hifz: null,
@@ -1784,12 +1991,115 @@ function openSurah(n, ayah, opts = {}) {
 
 /* ================= ألوان المواضيع ================= */
 const TOPIC_COLORS = 8;
-function topicIndexFor(s, a) {
+function topicOf(s, a) {
   const t = DATA.topics && DATA.topics.surahs ? DATA.topics.surahs.find(x => x.n === s) : null;
-  if (!t) return -1;
-  const o = t.topics.find(x => a >= x.f && a <= x.to);
-  if (!o) return -1;
-  return (typeof o.c === 'number' ? o.c : 0) % TOPIC_COLORS;
+  if (!t) return null;
+  return t.topics.find(x => a >= x.f && a <= x.to) || null;
+}
+function topicIndexFor(s, a) {
+  const o = topicOf(s, a);
+  return o ? ((typeof o.c === 'number' ? o.c : 0) % TOPIC_COLORS) : -1;
+}
+let TOPIC_SUB = null;
+function topicSubMap() {
+  if (TOPIC_SUB) return TOPIC_SUB;
+  TOPIC_SUB = new Map();
+  const seen = new Map();
+  ((DATA.topics && DATA.topics.surahs) || []).forEach(su => (su.topics || []).forEach(o => {
+    const f = (typeof o.c === 'number' ? o.c : 0) % TOPIC_COLORS;
+    const key = f + '|' + o.t;
+    if (!TOPIC_SUB.has(key)) {
+      const n = seen.get(f) || 0;
+      TOPIC_SUB.set(key, n % 3);
+      seen.set(f, n + 1);
+    }
+  }));
+  return TOPIC_SUB;
+}
+let TOPIC_COLOR_IX = null;
+function topicColorIndex(o) {
+  if (!TOPIC_COLOR_IX) {
+    TOPIC_COLOR_IX = new Map();
+    let i = 0;
+    ((DATA.topics && DATA.topics.surahs) || []).forEach(su => (su.topics || []).forEach(t => {
+      const key = t.t;
+      if (!TOPIC_COLOR_IX.has(key)) TOPIC_COLOR_IX.set(key, i++ % 20);
+    }));
+  }
+  return TOPIC_COLOR_IX.has(o.t) ? TOPIC_COLOR_IX.get(o.t) : 0;
+}
+function topicClassFor(s, a) {
+  if (!state.topicDetail) return '';
+  const o = topicOf(s, a);
+  if (!o) return '';
+  const f = (typeof o.c === 'number' ? o.c : 0) % TOPIC_COLORS;
+  if (state.topicDetail === 1) return ' tp-' + f;
+  return ' tp3-' + topicColorIndex(o);
+}
+function applyReaderLook() {
+  const wrap = $('#ayahsWrap');
+  if (wrap) {
+    wrap.classList.toggle('frm-ornate', state.frame === 'ornate');
+    wrap.classList.toggle('frm-simple', state.frame === 'simple');
+    wrap.classList.toggle('edge-shadow', !!state.edgeShadow);
+    wrap.classList.toggle('no-tools', !state.ayahTools);
+  }
+  const seg = $('#frameSeg');
+  if (seg) $$('button', seg).forEach(b => b.classList.toggle('on', b.dataset.frame === state.frame));
+  const tseg = $('#topicSeg');
+  if (tseg) $$('button', tseg).forEach(b => b.classList.toggle('on', +b.dataset.td === state.topicDetail));
+  const hint = $('#topicHint');
+  if (hint) hint.textContent = state.topicDetail === 0
+    ? 'التلوين مقفول — الآيات بدون خلفية.'
+    : (state.topicDetail === 1
+      ? 'تفصيل ١: لون واحد لكل عائلة موضوعية (٧ ألوان).'
+      : 'تفصيل ٢: لون لكل موضوع فرعي على حدة (٢٠ لونًا) — أدق من تفصيل ١.');
+  const sw = (id, on) => { const el = $(id); if (el) { el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', String(!!on)); } };
+  sw('#edgeShadowSwitch', state.edgeShadow);
+  sw('#toolsSwitch', state.ayahTools);
+  sw('#awakeSwitch', state.keepAwake);
+  sw('#brightSwitch', state.brightDrag);
+  sw('#autoHideSwitch', state.autoHide);
+  const strip = $('#brightStrip');
+  if (strip) strip.classList.toggle('hidden', !state.brightDrag);
+  syncWakeLock();
+  applyBrightness();
+}
+function applyBrightness() {
+  const rb = $('#readerBody');
+  if (rb) rb.style.filter = state.bright && state.bright !== 1 ? 'brightness(' + state.bright + ')' : '';
+}
+let screenWake = null;
+async function syncWakeLock() {
+  try {
+    if (state.keepAwake && 'wakeLock' in navigator) {
+      if (!screenWake) {
+        screenWake = await navigator.wakeLock.request('screen');
+        screenWake.addEventListener('release', () => { screenWake = null; });
+      }
+    } else if (screenWake) { await screenWake.release(); screenWake = null; }
+  } catch (e) {}
+}
+function topicLegend() {
+  const body = $('#topicLegendBody');
+  if (!body) return;
+  const fams = (DATA.topics && DATA.topics.families) || [];
+  if (state.topicDetail === 2) {
+    const s = currentSurah();
+    const t = (DATA.topics && DATA.topics.surahs || []).find(x => x.n === s.n);
+    if (!t) { body.innerHTML = '<p class="hint">مفيش تصنيف موضوعي للسورة دي.</p>'; return; }
+    body.innerHTML = '<ul class="tp-list">' + t.topics.map(o => {
+      const h = Math.round((topicColorIndex(o) * 137.508) % 360);
+      return '<li><i style="background:hsl(' + h + ',60%,72%)"></i><span>' + esc(o.t) + '</span>' +
+        '<span class="muted" style="margin-inline-start:auto;font-size:11px">' + ar(o.f) + '–' + ar(o.to) + '</span></li>';
+    }).join('') + '</ul>' +
+      '<p class="seg-hint">التصنيف من «التفسير الموضوعي» المطبوع أسفل صفحات مصحف المدينة (٦٠٤ صفحات).</p>';
+  } else {
+    const cols = ['rgba(15,81,50,', 'rgba(21,101,192,', 'rgba(168,132,58,', 'rgba(123,31,162,', 'rgba(0,121,107,', 'rgba(194,24,91,', 'rgba(93,64,55,', 'rgba(40,53,147,'];
+    body.innerHTML = '<div class="tp-legend">' + fams.map((f, i) =>
+      '<span class="tp-chip"><i style="background:' + cols[i % 8] + '.22)"></i>' + esc(f) + '</span>').join('') + '</div>' +
+      '<p class="seg-hint">٧ عائلات موضوعية من «التفسير الموضوعي»، والتلوين بيظهر على الآيات في صفحة القراءة.</p>';
+  }
 }
 
 function renderAyahs() {
@@ -1799,8 +2109,8 @@ function renderAyahs() {
   s.ayahs.forEach((segs, i) => {
     const n = i + 1;
     const body = segs.map(([rule, text]) => rule ? `<span class="tj-${rule}">${esc(text)}</span>` : esc(text)).join('');
-    const tk = topicIndexFor(s.n, n);
-    frag.push(`<div class="ayah${tk >= 0 ? ' tp-' + tk : ''}" id="a${n}" data-n="${n}">
+    const tp = topicClassFor(s.n, n);
+    frag.push(`<div class="ayah${tp}" id="a${n}" data-n="${n}">
       <p class="ayah-text">${body}<span class="ayah-num">${ar(n)}</span></p>
       <div class="ayah-tools"><button type="button" class="mini" data-tafsir="${n}">تفسير</button>${linkBtns(s.n, n)}</div>
       <div class="tafsir hidden" id="t${n}"></div>
@@ -2446,8 +2756,71 @@ function bind() {
   $('#fontIncBtn').addEventListener('click', () => stepFont(2));
 
   // الإعدادات
-  $('#settingsBtn').addEventListener('click', () => { applyFont(); applyTajweed(); applyHide(); openSheet('#settingsSheet'); });
+  $('#settingsBtn').addEventListener('click', () => { applyFont(); applyTajweed(); applyHide(); applyReaderLook(); openSheet('#settingsSheet'); });
   $('#closeSettingsBtn').addEventListener('click', () => closeSheet('#settingsSheet'));
+
+  // إعدادات القارئ الجديدة
+  const segBind = (sel, attr, apply) => {
+    const seg = $(sel);
+    if (!seg) return;
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button[' + attr + ']');
+      if (!b) return;
+      apply(b.getAttribute(attr));
+    });
+  };
+  segBind('#frameSeg', 'data-frame', v => { state.frame = v; store.set('frame', v); applyReaderLook(); });
+  segBind('#topicSeg', 'data-td', v => {
+    state.topicDetail = +v; store.set('topicDetail', state.topicDetail);
+    applyReaderLook(); renderAyahs();
+  });
+  const swBind = (id, key, after) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('click', () => {
+      state[key] = !state[key];
+      store.set(key, state[key]);
+      applyReaderLook();
+      if (after) after();
+    });
+  };
+  swBind('#edgeShadowSwitch', 'edgeShadow');
+  swBind('#toolsSwitch', 'ayahTools');
+  swBind('#awakeSwitch', 'keepAwake');
+  swBind('#brightSwitch', 'brightDrag');
+  swBind('#autoHideSwitch', 'autoHide', () => { $('#reader').classList.remove('bars-hidden'); });
+  $('#topicLegendBtn').addEventListener('click', () => { topicLegend(); openSheet('#topicLegendSheet'); });
+  $('#closeTopicLegendBtn').addEventListener('click', () => closeSheet('#topicLegendSheet'));
+
+  // سطوع بالسحب على حرف الشاشة
+  const strip = $('#brightStrip');
+  if (strip) {
+    let dragging = false, startY = 0, startB = 1;
+    strip.addEventListener('pointerdown', e => {
+      dragging = true; startY = e.clientY; startB = state.bright || 1;
+      try { strip.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    strip.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const d = (startY - e.clientY) / 220;
+      state.bright = Math.min(1.35, Math.max(0.45, +(startB + d).toFixed(2)));
+      applyBrightness();
+    });
+    const end = () => { if (dragging) { dragging = false; store.set('bright', state.bright); } };
+    strip.addEventListener('pointerup', end);
+    strip.addEventListener('pointercancel', end);
+  }
+
+  // إخفاء الشريط العلوي بالتمرير
+  let lastY = 0;
+  const rb = $('#readerBody');
+  if (rb) rb.addEventListener('scroll', () => {
+    if (!state.autoHide) return;
+    const y = rb.scrollTop;
+    if (y > lastY + 6 && y > 80) $('#reader').classList.add('bars-hidden');
+    else if (y < lastY - 6) $('#reader').classList.remove('bars-hidden');
+    lastY = y;
+  }, { passive: true });
   $('#fontMinus').addEventListener('click', () => { state.font = Math.max(20, state.font - 2); store.set('font', state.font); applyFont(); });
   $('#fontPlus').addEventListener('click', () => { state.font = Math.min(52, state.font + 2); store.set('font', state.font); applyFont(); });
   $('#tajweedSwitch').addEventListener('click', () => { state.tajweed = !state.tajweed; store.set('tajweed', state.tajweed); applyTajweed(); });

@@ -1,4 +1,4 @@
-const VERSION = '1796555748';
+const VERSION = '1796671839';
 const CACHE = 'mushaf-' + VERSION;
 const SCOPE = self.registration.scope;
 
@@ -21,7 +21,10 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    // المسح محصور في كاشات التطبيق ده بس (mushaf-*) — التطبيقات التانية على نفس الأصل مش بتتأثر
+    await Promise.all(keys
+      .filter(k => k !== CACHE && (k.startsWith('mushaf-') || k.startsWith('mushafi-')))
+      .map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
