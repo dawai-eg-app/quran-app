@@ -992,7 +992,7 @@ body.theme-dark .prayer-head select, body.theme-dark .pg-btn, body.theme-dark .s
 body.theme-dark .smode.on { background: var(--accent); color: #0b1512; }
 .continue-card { border: 0; box-shadow: var(--shadow-sm); }
 
-#home[data-tab]:not([data-tab="mushaf"]) .hero-prayer { display: none; }
+#home[data-tab]:not([data-tab="home"]) .hero-prayer { display: none; }
 .had-ic svg { width: 26px; height: 26px; color: var(--accent); }
 
 /* ===== إعدادات القارئ الجديدة ===== */
@@ -1152,6 +1152,14 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
 .ti-t { flex: 1; font-family: var(--quran-font); font-size: 15.5px; line-height: 2; }
 .ti-body { padding: 0 14px 14px; }
 .ti-text { margin: 0 0 10px; font-size: 13.5px; line-height: 2; }
+/* ===== الرئيسية: شريط المواقيت ===== */
+.pt-strip {
+  display: flex; gap: 4px; margin: 14px 14px 0; padding: 10px 8px;
+  border-radius: 16px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.14);
+}
+.pt-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pt-n { font-size: 10.5px; color: var(--on-bg-dim); }
+.pt-v { font-size: 12.5px; font-weight: 700; color: var(--on-bg); }
 </style>
 </head>
 <body class="theme-light">
@@ -1168,85 +1176,77 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
   </header>
 
   <div id="tabMushaf" class="tab-panel">
+    <div class="pt-strip hidden" id="homeTimes"></div>
     <h2 class="sec-head">الاختصارات</h2>
     <div class="quick-grid">
+      <button class="q-tile" data-go="surahs"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 7C10.3 5.4 8 4.7 4.8 4.7v13.1c3.2 0 5.5.7 7.2 2.2 1.7-1.5 4-2.2 7.2-2.2V4.7C16 4.7 13.7 5.4 12 7z"/><path d="M12 7v13"/></svg></span><span class="q-lb">المصحف</span></button>
       <button class="q-tile" data-go="hadith"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.5 4.5h8.6a3 3 0 0 1 3 3v12H9.5a3 3 0 0 1-3-3z"/><path d="M6.5 16.5h11.6"/><path d="M10 8.6h4.6M10 11.6h4.6"/></svg></span><span class="q-lb">الأحاديث</span></button>
       <button class="q-tile" data-go="stories"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20.5V10"/><path d="M12 12.5C8.4 12.5 5.6 9.7 5.6 6.1c3.6 0 6.4 2.8 6.4 6.4z"/><path d="M12 12.5c3.6 0 6.4-2.8 6.4-6.4-3.6 0-6.4 2.8-6.4 6.4z"/><path d="M8.5 20.5h7"/></svg></span><span class="q-lb">قصص الأنبياء</span></button>
       <button class="q-tile" data-go="radio"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="2.1"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg></span><span class="q-lb">الإذاعة</span></button>
       <button class="q-tile" data-go="azkar"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2" stroke-dasharray="1.6 3.1"/><path d="M12 4.8v2.4"/></svg></span><span class="q-lb">الأذكار</span></button>
       <button class="q-tile" data-go="sabha"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.4"/></svg></span><span class="q-lb">السبحة</span></button>
-      <button class="q-tile" data-go="prayer"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4.6 20v-5.6a7.4 7.4 0 0 1 14.8 0V20"/><path d="M2.8 20h18.4"/><path d="M12 7V4.4"/><circle cx="12" cy="2.6" r="1.1"/></svg></span><span class="q-lb">المواقيت</span></button>
       <button class="q-tile" data-go="topics"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 6.5h16M4 12h10.5M4 17.5h13"/></svg></span><span class="q-lb">المواضيع</span></button>
       <button class="q-tile" data-go="more"><span class="q-ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></span><span class="q-lb">المزيد</span></button>
     </div>
 
-    <h2 class="sec-head">المصحف <span class="sh-note">١١٤ سورة</span></h2>
-    <div class="card card-flush">
-      <div class="search"><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
-      <div class="search-modes">
-        <button type="button" class="smode on" data-mode="surah">السور</button>
-        <button type="button" class="smode" data-mode="ayah">الآيات</button>
-      </div>
-      <ul id="surahList" class="surah-list"></ul>
-      <ul id="ayahResults" class="surah-list hidden"></ul>
-    </div>
+
   </div>
 
   <div id="tabKhatma" class="tab-panel hidden">
-    <h2 class="sec-head">الختمة <span class="sh-note">على الجهاز</span></h2>
-    <h2 class="sec-head" id="continueHead">متابعة</h2>
-    <button id="continueBtn" class="continue-card hidden">
-      <span class="cc-label">متابعة القراءة</span>
-      <span class="cc-value" id="continueValue"></span>
-    </button>
-    <div class="card khatma-card" id="khatmaCard">
-      <div class="khatma-head"><h3>الختمة</h3><span id="khatmaPct" class="khatma-pct"></span></div>
-      <div id="khatmaSetup">
-        <p class="muted">في قد إيه عايز تختم المصحف؟</p>
-        <div class="khatma-chips">
-          <button class="chip" data-days="30">شهر</button>
-          <button class="chip" data-days="60">شهرين</button>
-          <button class="chip" data-days="365">سنة</button>
-          <button class="chip" data-days="0">مفتوح</button>
+        <h2 class="sec-head">الختمة <span class="sh-note">على الجهاز</span></h2>
+        <h2 class="sec-head" id="continueHead">متابعة</h2>
+        <button id="continueBtn" class="continue-card hidden">
+          <span class="cc-label">متابعة القراءة</span>
+          <span class="cc-value" id="continueValue"></span>
+        </button>
+        <div class="card khatma-card" id="khatmaCard">
+          <div class="khatma-head"><h3>الختمة</h3><span id="khatmaPct" class="khatma-pct"></span></div>
+          <div id="khatmaSetup">
+            <p class="muted">في قد إيه عايز تختم المصحف؟</p>
+            <div class="khatma-chips">
+              <button class="chip" data-days="30">شهر</button>
+              <button class="chip" data-days="60">شهرين</button>
+              <button class="chip" data-days="365">سنة</button>
+              <button class="chip" data-days="0">مفتوح</button>
+            </div>
+          </div>
+          <div id="khatmaActive" class="hidden">
+            <div class="khatma-today">
+              <span class="kt-label">النهارده</span>
+              <span id="khatmaToday" class="kt-value">—</span>
+            </div>
+            <div class="khatma-bar"><div id="khatmaBarFill"></div></div>
+            <div class="khatma-stats">
+              <span>وصلت <b id="khatmaPages">٠</b> من ٦٠٤ صفحة</span>
+              <span id="khatmaPctInline"></span>
+            </div>
+            <div class="khatma-actions">
+              <button class="mini" id="khatmaOpenBtn">افتح صفحة النهارده</button>
+              <button class="mini" id="khatmaReadBtn">علّمتها ✓</button>
+              <button class="mini" id="khatmaPlusBtn">+ صفحة</button>
+              <button class="mini" id="khatmaAdjustBtn">أنا متأخر — عيد التقسيم</button>
+              <button class="mini" id="khatmaResetBtn">إلغاء الختمة</button>
+            </div>
+            <p class="hint" id="khatmaHint"></p>
+          </div>
         </div>
-      </div>
-      <div id="khatmaActive" class="hidden">
-        <div class="khatma-today">
-          <span class="kt-label">النهارده</span>
-          <span id="khatmaToday" class="kt-value">—</span>
-        </div>
-        <div class="khatma-bar"><div id="khatmaBarFill"></div></div>
-        <div class="khatma-stats">
-          <span>وصلت <b id="khatmaPages">٠</b> من ٦٠٤ صفحة</span>
-          <span id="khatmaPctInline"></span>
-        </div>
-        <div class="khatma-actions">
-          <button class="mini" id="khatmaOpenBtn">افتح صفحة النهارده</button>
-          <button class="mini" id="khatmaReadBtn">علّمتها ✓</button>
-          <button class="mini" id="khatmaPlusBtn">+ صفحة</button>
-          <button class="mini" id="khatmaAdjustBtn">أنا متأخر — عيد التقسيم</button>
-          <button class="mini" id="khatmaResetBtn">إلغاء الختمة</button>
-        </div>
-        <p class="hint" id="khatmaHint"></p>
-      </div>
-    </div>
 
-    <p class="hint" id="posHint" style="margin:0 16px 12px">لسه ما بدأتش القراءة. افتح سورة من تاب المصحف، وموضعك هيتسجل لوحده.</p>
-    <p class="hint" style="margin:0 16px 28px">الختمة وموضع القراءة بيتخزنوا على الجهاز نفسه، من غير حساب ولا تسجيل دخول.</p>
-  </div>
-
-  <div id="tabTafsir" class="tab-panel hidden">
-    <h2 class="sec-head">التفسير <span class="sh-note">الميسر والجلالين</span></h2>
-    <div class="card">
-      <div class="prayer-head"><h3>اختر السورة</h3><select id="tafSurahSelect" aria-label="اختر السورة"></select></div>
-      <div class="seg" id="tafSourceSeg">
-        <button class="seg-btn active" data-taf="muyassar">الميسر</button>
-        <button class="seg-btn" data-taf="jalalayn">الجلالين</button>
+        <p class="hint" id="posHint" style="margin:0 16px 12px">لسه ما بدأتش القراءة. افتح سورة من تاب المصحف، وموضعك هيتسجل لوحده.</p>
+        <p class="hint" style="margin:0 16px 28px">الختمة وموضع القراءة بيتخزنوا على الجهاز نفسه، من غير حساب ولا تسجيل دخول.</p>
       </div>
-      <p class="muted" id="tafSub"></p>
-    </div>
-    <div id="tafList" class="taf-list"></div>
-    <p class="hint" style="margin:0 16px 28px">اضغط على الآية تفتح تفسيرها، ومن جوه التفسير تفتح الآية في المصحف.</p>
+
+      <div id="tabTafsir" class="tab-panel hidden">
+        <h2 class="sec-head">التفسير <span class="sh-note">الميسر والجلالين</span></h2>
+        <div class="card">
+          <div class="prayer-head"><h3>اختر السورة</h3><select id="tafSurahSelect" aria-label="اختر السورة"></select></div>
+          <div class="seg" id="tafSourceSeg">
+            <button class="seg-btn active" data-taf="muyassar">الميسر</button>
+            <button class="seg-btn" data-taf="jalalayn">الجلالين</button>
+          </div>
+          <p class="muted" id="tafSub"></p>
+        </div>
+        <div id="tafList" class="taf-list"></div>
+        <p class="hint" style="margin:0 16px 28px">اضغط على الآية تفتح تفسيرها، ومن جوه التفسير تفتح الآية في المصحف.</p>
   </div>
 
   <div id="tabRadio" class="tab-panel hidden">
@@ -1375,7 +1375,7 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="mushaf"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 7C10.3 5.4 8 4.7 4.8 4.7v13.1c3.2 0 5.5.7 7.2 2.2 1.7-1.5 4-2.2 7.2-2.2V4.7C16 4.7 13.7 5.4 12 7z"/><path d="M12 7v13"/></svg></span>المصحف</button>
+    <button class="nav-btn active" data-tab="home"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 11.2 12 4.6l8 6.6V20a.9.9 0 0 1-.9.9h-4.4v-5.4H9.3v5.4H4.9A.9.9 0 0 1 4 20z"/></svg></span>الرئيسية</button>
     <button class="nav-btn" data-tab="tafsir"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="10.8" cy="10.8" r="5.6"/><path d="M14.9 14.9 19.4 19.4"/><path d="M8.4 9.2h4.8M8.4 11.9h3.2"/></svg></span>التفسير</button>
     <button class="nav-btn" data-tab="hadith"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.5 4.5h8.6a3 3 0 0 1 3 3v12H9.5a3 3 0 0 1-3-3z"/><path d="M6.5 16.5h11.6"/><path d="M10 8.6h4.6M10 11.6h4.6"/></svg></span>الأحاديث</button>
     <button class="nav-btn" data-tab="stories"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20.5V10"/><path d="M12 12.5C8.4 12.5 5.6 9.7 5.6 6.1c3.6 0 6.4 2.8 6.4 6.4z"/><path d="M12 12.5c3.6 0 6.4-2.8 6.4-6.4-3.6 0-6.4 2.8-6.4 6.4z"/><path d="M8.5 20.5h7"/></svg></span>القصص</button>
@@ -1385,6 +1385,27 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
 </section>
 
 <!-- ===== القراءة ===== -->
+<section id="surahs" class="screen hidden">
+  <header class="app-head">
+    <div class="ah-top">
+      <div class="ah-brand"><h1>المصحف</h1><p>١١٤ سورة · بحث في السور والآيات</p></div>
+      <button class="icon-btn on-bg" id="surahsBackBtn" aria-label="رجوع للرئيسية" title="رجوع">›</button>
+    </div>
+  </header>
+  <div class="tab-panel" id="surahsBody">
+        <div class="card card-flush" id="surahCard">
+          <div class="search"><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
+          <div class="search-modes">
+            <button type="button" class="smode on" data-mode="surah">السور</button>
+            <button type="button" class="smode" data-mode="ayah">الآيات</button>
+          </div>
+          <ul id="surahList" class="surah-list"></ul>
+          <ul id="ayahResults" class="surah-list hidden"></ul>
+        </div>
+      </div>
+
+      </section>
+
 <section id="reader" class="screen hidden">
   <header class="topbar reader-topbar">
     <button class="icon-btn" id="backBtn" aria-label="رجوع" title="رجوع">›</button>
@@ -1597,7 +1618,7 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796705327";</script>
+<script>window.__BUILD__="1796706344";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2021,6 +2042,7 @@ function openSurah(n, ayah, opts = {}) {
   renderAyahs();
   renderSurahNav();
   $('#home').classList.add('hidden');
+  const sc = $('#surahs'); if (sc) sc.classList.add('hidden');
   $('#reader').classList.remove('hidden');
   $('#playerBar').classList.remove('hidden');
 
@@ -2550,6 +2572,11 @@ function renderPrayers() {
       '<span class="hp-left">فاضل ' + (hh > 0 ? ar(hh) + ' ساعة و' : '') + ar(mm) + ' دقيقة</span></div>' +
       '<div class="hp-badge"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4.6 20v-5.6a7.4 7.4 0 0 1 14.8 0V20"/><path d="M2.8 20h18.4"/><path d="M12 7V4.4"/><circle cx="12" cy="2.6" r="1.1"/></svg></div>';
   }
+  const ht = $('#homeTimes');
+  if (ht) {
+    ht.innerHTML = PRAYERS.map(([k, name]) => '<span class="pt-cell"><span class="pt-n">' + name + '</span><span class="pt-v">' + d[k] + '</span></span>').join('');
+    ht.classList.remove('hidden');
+  }
   $$('#prayerList li').forEach((li, i) => li.classList.toggle('active', i === nextIdx));
   renderSalah();
   clearInterval(prayerState.timer);
@@ -2709,9 +2736,10 @@ function switchTab(tab) {
   const hm = $('#home'); if (hm) hm.dataset.tab = tab;
   const dv = $('#docView'); if (dv) dv.classList.add('hidden');
   $('#home').classList.remove('hidden');
-  const navKey = ['radio', 'azkar', 'sabha', 'topics', 'more'].includes(tab) ? 'mushaf' : tab;
+  const su = $('#surahs'); if (su) su.classList.add('hidden');
+  const navKey = ['radio', 'azkar', 'sabha', 'topics', 'more'].includes(tab) ? 'home' : tab;
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === navKey));
-  [['mushaf','#tabMushaf'],['tafsir','#tabTafsir'],['khatma','#tabKhatma'],['radio','#tabRadio'],['prayer','#tabPrayer'],['azkar','#tabAzkar'],
+  [['home','#tabMushaf'],['tafsir','#tabTafsir'],['khatma','#tabKhatma'],['radio','#tabRadio'],['prayer','#tabPrayer'],['azkar','#tabAzkar'],
    ['sabha','#tabSabha'],['topics','#tabTopics'],['more','#tabMore'],['stories','#tabStories'],
    ['hadith','#tabHadith']].forEach(([k, sel]) => {
     const el = $(sel); if (el) el.classList.toggle('hidden', tab !== k);
@@ -2731,11 +2759,23 @@ function savePos() {
   store.set('pos', state.pos);
 }
 
+function showSurahs() {
+  $('#home').classList.add('hidden');
+  $('#reader').classList.add('hidden');
+  const dv = $('#docView'); if (dv) dv.classList.add('hidden');
+  $('#surahs').classList.remove('hidden');
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+  renderSurahList($('#searchInput').value || '');
+  const body = $('#surahsBody'); if (body) body.scrollTop = 0;
+}
+
 function goHome() {
   $('#reader').classList.add('hidden');
-  $('#home').classList.remove('hidden');
+  $('#surahs').classList.remove('hidden');
+  $('#home').classList.add('hidden');
   renderContinue();
-  renderSurahList($('#searchInput').value);
+  renderSurahList($('#searchInput').value || '');
+  const body = $('#surahsBody'); if (body) body.scrollTop = 0;
 }
 
 /* ================= الأحداث ================= */
@@ -3749,7 +3789,7 @@ async function init() {
   }).catch(() => {});
   buildWordIndex();
   renderKhatma();
-  switchTab('mushaf');
+  switchTab('home');
 
   // فتح سورة من الرابط #s/2/255
   const m = location.hash.match(/^#s\/(\d+)(?:\/(\d+))?/);
@@ -3842,7 +3882,7 @@ function bindTopics() {
       if (!card) return;
       const s = topicsFor(topicState.surah);
       if (!s) return;
-      switchTab('mushaf');
+      switchTab('home');
       openSurah(s.n, +card.dataset.f, { top: true });
     });
   }
@@ -4177,7 +4217,13 @@ async function runHadithSearch(q) {
 
 /* ---------- ربط الأحداث ---------- */
 function bindNewSections() {
-  $$('[data-go]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.go)));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => {
+    const g = b.dataset.go;
+    if (g === 'surahs') { showSurahs(); return; }
+    switchTab(g);
+  }));
+  const sb = $('#surahsBackBtn');
+  if (sb) sb.addEventListener('click', () => { stopAll(); switchTab('home'); });
   const sl = $('#storyList');
   if (sl) sl.addEventListener('click', e => {
     const s = e.target.closest('[data-story]');
