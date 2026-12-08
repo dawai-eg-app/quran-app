@@ -1,52 +1,24 @@
-const CACHE = 'mushafi-v29';
-const SHELL = ['icons/icon-192.png', 'icons/icon-512.png', 'manifest.webmanifest'];
+/* عامل خدمة مؤقت لنسخة الجذر.
+   التطبيق بقى في /mushaf/ والجذر بيحوّل عليه، فالعامل ده بيمسح كاشات النسخة القديمة
+   اللي باسم mushafi-* بس، وبيلغي تسجيل نفسه. مش بيمس أي كاش تاني على نفس النطاق. */
+self.addEventListener('install', () => { self.skipWaiting(); });
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
-});
-
-// أول ما النسخة الجديدة تمسك، نمسح كل كاشات التطبيق القديمة ونعيد تحميل أي صفحة مفتوحة مرة واحدة
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.indexOf('mushafi-') === 0 && k !== CACHE).map(k => caches.delete(k)));
-    await self.clients.claim();
-    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of list) {
-      try { await c.navigate(c.url); } catch (err) {}
-    }
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.indexOf('mushafi-') === 0).map(k => caches.delete(k)));
+    } catch (err) {}
+    try { await self.clients.claim(); } catch (err) {}
+    const target = new URL('mushaf/', self.registration.scope).href;
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const c of list) {
+        try { if (c.url.indexOf('/mushaf/') === -1) await c.navigate(target); } catch (err) {}
+      }
+    } catch (err) {}
+    try { await self.registration.unregister(); } catch (err) {}
   })());
 });
 
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
-  // صوت الآيات والإذاعة والمواقيت: من الشبكة دايمًا
-  if (url.hostname !== location.hostname) return;
-  // الصفحة والبيانات والمانيفست: من الشبكة الأول دايمًا (no-store) علشان أي تحديث يوصل فورًا
-  const isFresh = e.request.mode === 'navigate' ||
-    url.pathname.endsWith('index.html') || url.pathname.endsWith('/') ||
-    url.pathname.endsWith('data.json') || url.pathname.endsWith('manifest.webmanifest') ||
-    url.pathname.endsWith('sw.js');
-  if (isFresh) {
-    e.respondWith(
-      fetch(e.request, { cache: 'no-store' }).then(res => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('index.html')))
-    );
-    return;
-  }
-  e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match('index.html')))
-  );
-});
+self.addEventListener('fetch', () => {});
