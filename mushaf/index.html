@@ -899,7 +899,12 @@ body.theme-dark .bottom-nav { background: #0E3527; }
 .bab-card { text-align: right; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: 12px 12px 10px; font-family: var(--ui-font); cursor: pointer; }
 .bab-card b { display: block; font-size: 14px; margin-bottom: 4px; }
 .bab-card span { font-size: 11.5px; color: var(--muted); }
-.bab-books { margin: 0 16px 20px; }
+.bab-books { margin: 0 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; grid-column: 1 / -1; }
+.bab-books .sec-head { grid-column: 1 / -1; }
+.bab-books .bab-book { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 76px; padding: 12px 12px 11px; text-align: right; }
+.bab-books .bab-book span { font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+.bab-books .bab-book i { font-size: 11.5px; }
+.bab-books .bab-book[data-bab-back] { grid-column: 1 / -1; flex-direction: row; justify-content: center; min-height: 0; }
 .bab-book { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-family: var(--ui-font); font-size: 13.5px; cursor: pointer; }
 .bab-book i { font-style: normal; color: var(--muted); font-size: 12px; }
 .had-grades { margin-top: 6px; font-size: 11.5px; color: var(--accent); }
@@ -1700,7 +1705,7 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796719383";</script>
+<script>window.__BUILD__="1796732257";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1714,7 +1719,7 @@ window.addEventListener('unhandledrejection', e => window.__errs.push('rej:' + S
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+const ar = n => { if (n && typeof n === 'object') n = n.n != null ? n.n : ''; return String(n).replace(/\d/g, d => AR[+d]); };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad3 = n => String(n).padStart(3, '0');
 const store = {
@@ -4302,7 +4307,7 @@ async function openBab(bab) {
   const b = meta.babs.find(x => x.id === bab); if (!b) return;
   const books = meta.books.filter(x => b.books[x.id]);
   $('#babList').innerHTML = `<div class="bab-books"><h3 class="sec-head" style="margin:0 0 10px">${esc(b.name)}</h3>` +
-    books.map(x => `<button class="bab-book" data-bab="${esc(bab)}" data-coll="${esc(x.id)}"><span>${esc(x.name)}</span><i>${ar(b.books[x.id])} حديثًا</i></button>`).join('') +
+    books.map(x => `<button class="bab-book" data-bab="${esc(bab)}" data-coll="${esc(x.id)}"><span>${esc(x.name)}</span><i>${ar(b.books[x.id].n)} حديثًا</i></button>`).join('') +
     `<button class="bab-book" data-bab-back="1"><span>‹ رجوع للأبواب</span><i></i></button></div>`;
   $('#babList').querySelector('[data-bab-back]').addEventListener('click', () => renderBabs());
 }
