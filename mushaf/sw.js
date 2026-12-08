@@ -1,5 +1,7 @@
 const VERSION = '1796706837';
 const CACHE = 'mushaf-' + VERSION;
+// كاش الأوفلاين منفصل تماماً: مش بيتمسح مع تحديث التطبيق، وبيتحدّث بس بزرار «تحديث البيانات»
+const OFF = 'mushaf-offline-v1';
 const SCOPE = self.registration.scope;
 
 // الصفحة الأساسية + الملفات الثابتة + البيانات (عشان المصحف والتفسير يشتغلوا أوفلاين)
@@ -23,7 +25,8 @@ self.addEventListener('activate', e => {
     const keys = await caches.keys();
     // المسح محصور في كاشات التطبيق ده بس (mushaf-*) — التطبيقات التانية على نفس الأصل مش بتتأثر
     await Promise.all(keys
-      .filter(k => k !== CACHE && (k.startsWith('mushaf-') || k.startsWith('mushafi-')))
+      .filter(k => k !== CACHE && k !== OFF && !k.startsWith('mushaf-offline-') &&
+        (k.startsWith('mushaf-') || k.startsWith('mushafi-')))
       .map(k => caches.delete(k)));
     await self.clients.claim();
   })());
@@ -61,8 +64,11 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // البيانات والصور: من الكاش الأول، وتحديث في الخلفية
+  // البيانات والصور: الأوفلاين الأول (من غير نت خالص)، وبعده كاش التطبيق، وبعده الشبكة
   e.respondWith((async () => {
+    const off = await caches.open(OFF);
+    const offHit = await off.match(req, { ignoreSearch: true });
+    if (offHit) return offHit;
     const hit = await caches.match(req, { ignoreSearch: true });
     if (hit) {
       fetch(req).then(res => {

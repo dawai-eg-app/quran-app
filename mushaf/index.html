@@ -886,6 +886,31 @@ body.theme-dark .bottom-nav { background: #14201c; }
 .nav-btn.active { color: var(--accent); font-weight: 700; }
 .nav-btn.active span { transform: translateY(-1px); }
 
+
+/* ===== الأحاديث: الأبواب الفقهية ===== */
+.had-modes { display: flex; gap: 8px; margin: 2px 16px 12px; }
+.hmod { flex: 1; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-family: var(--ui-font); font-size: 13px; font-weight: 600; cursor: pointer; }
+.hmod.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.bab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 20px; }
+.bab-card { text-align: right; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: 12px 12px 10px; font-family: var(--ui-font); cursor: pointer; }
+.bab-card b { display: block; font-size: 14px; margin-bottom: 4px; }
+.bab-card span { font-size: 11.5px; color: var(--muted); }
+.bab-books { margin: 0 16px 20px; }
+.bab-book { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-family: var(--ui-font); font-size: 13.5px; cursor: pointer; }
+.bab-book i { font-style: normal; color: var(--muted); font-size: 12px; }
+.had-grades { margin-top: 6px; font-size: 11.5px; color: var(--accent); }
+.had-warn { display: inline-block; margin-top: 4px; font-size: 11px; color: #a33; font-weight: 700; }
+.had-isnad-btn { margin-top: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 9px; padding: 5px 10px; font-size: 11.5px; font-family: var(--ui-font); cursor: pointer; }
+.had-isnad { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); font-size: 12.5px; line-height: 1.9; color: var(--text); }
+.had-isnad.hidden { display: none; }
+.off-card { display: flex; flex-direction: column; gap: 10px; }
+.off-bar { height: 10px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
+.off-bar.hidden { display: none; }
+.off-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: #b08a2e; transition: width .25s; }
+.off-btn { border: 0; border-radius: 12px; padding: 11px 14px; font-family: var(--ui-font); font-size: 14px; font-weight: 700; background: var(--accent); color: #fff; cursor: pointer; }
+.off-btn:disabled { opacity: .55; }
+.off-note { font-size: 11.5px; line-height: 1.8; }
+
 /* ===== المزيد ===== */
 .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 16px 24px; }
 .more-card {
@@ -1355,6 +1380,11 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
   <div id="tabHadith" class="tab-panel hidden">
     <h2 class="sec-head">الأحاديث <span class="sh-note">بالنص العربي</span></h2>
     <div class="had-search"><input id="hadithSearch" type="search" placeholder="ابحث في نص الحديث أو رقمه" autocomplete="off"></div>
+    <div class="had-modes" id="hadModes">
+      <button class="hmod on" data-mode="books">بالكتب</button>
+      <button class="hmod" data-mode="babs">بالأبواب</button>
+    </div>
+    <div id="babsWrap" class="hidden"><div id="babList" class="bab-grid"></div></div>
     <div id="hadithHits" class="hidden" style="margin:0 16px"></div>
     <div class="had-grid" id="hadithGrid"></div>
     <p class="hint" id="hadithNote" style="margin:16px"></p>
@@ -1367,6 +1397,13 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
       <button class="more-card" data-go="azkar"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2" stroke-dasharray="1.6 3.1"/><path d="M12 4.8v2.4"/></svg></span><span class="more-t">الأذكار</span><span class="more-s">الصباح والمساء ورمضان</span></button>
       <button class="more-card" data-go="sabha"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.4"/></svg></span><span class="more-t">السبحة</span><span class="more-s">عدّاد الذكر اليومي</span></button>
       <button class="more-card" data-go="topics"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 6.5h16M4 12h10.5M4 17.5h13"/></svg></span><span class="more-t">المواضيع</span><span class="more-s">خريطة مواضيع كل سورة</span></button>
+    </div>
+    <h2 class="sec-head">الأوفلاين</h2>
+    <div class="card off-card">
+      <p class="muted" id="offStatus">بيتحقق من التنزيل…</p>
+      <div class="off-bar hidden" id="offBar"><i id="offFill"></i></div>
+      <button class="off-btn" id="offBtn" disabled>نزّل المصحف كامل</button>
+      <p class="muted off-note">التنزيل بيتم مرة واحدة على الموبايل، وبيتحدّث لما تنزّل التحديث. الصوت بيشتغل بثّ بس.</p>
     </div>
     <h2 class="sec-head">عن التطبيق</h2>
     <div class="card">
@@ -4159,16 +4196,23 @@ async function renderHadith() {
 
 async function ensureBook(id) {
   if (hadithBooks[id]) return hadithBooks[id];
-  const meta = hadithIndexCache.collections.find(c => c.id === id);
-  const raw = await fetchHadithJSON(meta.edition);
-  const list = raw.hadiths.map(h => ({
-    n: h.hadithnumber,
-    t: h.text,
-    g: (h.grades || []).map(x => `${x.grade} — ${x.name}`).join(' · '),
-    s: (h.reference && h.reference.book) || 0,
-  }));
-  hadithBooks[id] = { meta, list };
+  if (!hadithIndexCache) hadithIndexCache = await getJSON('hadith/index.json');
+  const meta = hadithIndexCache.collections.find(c => c.id === id) || { id: id, short: id, name: id };
+  const raw = await getJSON('hadith/e/' + id + '.json');
+  hadithBooks[id] = { meta: meta, list: raw.list };
   return hadithBooks[id];
+}
+function bindHadithBody(body) {
+  if (!body || body.dataset.bound) return;
+  body.dataset.bound = '1';
+  body.addEventListener('click', e => {
+    const btn = e.target.closest('[data-isnad]');
+    if (!btn) return;
+    const box = btn.nextElementSibling;
+    if (!box) return;
+    box.classList.toggle('hidden');
+    btn.textContent = box.classList.contains('hidden') ? 'السند' : 'إخفاء السند';
+  });
 }
 
 function hadithItemsHTML(list, meta) {
@@ -4178,6 +4222,119 @@ function hadithItemsHTML(list, meta) {
       <p class="had-text">${esc(h.t)}</p>
       ${h.g ? `<div class="had-grades">${esc(h.g)}</div>` : ''}
     </div>`).join('');
+}
+
+/* ---------- الأبواب الفقهية ---------- */
+let hadMode = 'books', babsCache = null, topicsCache = null;
+const babChapCache = {};
+
+async function loadBabs() { if (!babsCache) babsCache = await getJSON('hadith/babs.json'); return babsCache; }
+async function loadTopics() { if (!topicsCache) topicsCache = await getJSON('hadith/topics.json'); return topicsCache; }
+async function loadBabBook(bab, coll) {
+  const k = bab + '-' + coll;
+  if (!babChapCache[k]) babChapCache[k] = await getJSON('hadith/c/' + k + '.json');
+  return babChapCache[k];
+}
+function hadNorm(s) {
+  return (s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[^ء-ي\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function babHadithHTML(list, meta) {
+  return list.map(h => `
+    <div class="had-item">
+      <span class="had-num">${esc(meta.short || '')} ${ar(h.n)}</span>
+      <p class="had-text">${esc(h.t)}</p>
+      ${h.g ? `<div class="had-grades">${esc(h.g)}</div>` : ''}
+      ${h.w ? '<div class="had-warn">راجعه مع شيخك</div>' : ''}
+      ${h.i ? `<button class="had-isnad-btn" data-isnad="1">السند</button><div class="had-isnad hidden">${esc(h.i)}</div>` : ''}
+    </div>`).join('');
+}
+async function renderBabs() {
+  const box = $('#babList');
+  box.innerHTML = '<p class="hint">بحمّل الأبواب…</p>';
+  let meta;
+  try { meta = await loadBabs(); } catch (e) { box.innerHTML = '<p class="hint">مش قادر يحمّل الأبواب</p>'; return; }
+  box.innerHTML = meta.babs.map(b => `
+    <button class="bab-card" data-bab="${esc(b.id)}">
+      <b>${esc(b.name)}</b>
+      <span>${ar(b.total)} حديثًا · ${ar(Object.keys(b.books).length)} كتب</span>
+    </button>`).join('');
+  if (!box.dataset.bound) {
+    box.dataset.bound = '1';
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-bab]'); if (b) openBab(b.dataset.bab);
+      const k = e.target.closest('[data-coll]'); if (k) openBabBook(k.dataset.coll, k.dataset.bab);
+    });
+  }
+}
+async function openBab(bab) {
+  const meta = await loadBabs();
+  const b = meta.babs.find(x => x.id === bab); if (!b) return;
+  const books = meta.books.filter(x => b.books[x.id]);
+  $('#babList').innerHTML = `<div class="bab-books"><h3 class="sec-head" style="margin:0 0 10px">${esc(b.name)}</h3>` +
+    books.map(x => `<button class="bab-book" data-bab="${esc(bab)}" data-coll="${esc(x.id)}"><span>${esc(x.name)}</span><i>${ar(b.books[x.id])} حديثًا</i></button>`).join('') +
+    `<button class="bab-book" data-bab-back="1"><span>‹ رجوع للأبواب</span><i></i></button></div>`;
+  $('#babList').querySelector('[data-bab-back]').addEventListener('click', () => renderBabs());
+}
+async function openBabBook(coll, bab) {
+  const meta = await loadBabs();
+  const b = meta.babs.find(x => x.id === bab);
+  const bk = meta.books.find(x => x.id === coll);
+  const info = b.books[coll];
+  openDoc(b.name + ' — ' + bk.name, ar(info.n) + ' حديثًا', '<p class="hint">بحمّل…</p>');
+  let book;
+  try { book = await ensureBook(coll); }
+  catch (e) { $('#docBody').innerHTML = '<p class="hint">مش قادر يحمّل الكتاب — نزّله أوفلاين من «المزيد» أو اتأكد من النت</p>'; return; }
+  const secs = {};
+  info.s.forEach(x => { secs[x] = 1; });
+  const list = book.list.filter(h => secs[h.s]);
+  $('#docBody').innerHTML = babHadithHTML(list, bk) + '<p class="doc-src">المصدر: fawazahmed0/hadith-api — النص كما هو في الكتاب، والرقم رقم الحديث في كتابه.</p>';
+  bindHadithBody($('#docBody'));
+}
+async function searchTopics(q) {
+  const hits = $('#hadithHits'), wrap = $('#babsWrap');
+  if (!hits) return;
+  const nq = hadNorm(q);
+  if (nq.length < 2) { hits.classList.add('hidden'); hits.innerHTML = ''; wrap.classList.remove('hidden'); renderBabs(); return; }
+  wrap.classList.add('hidden'); hits.classList.remove('hidden');
+  hits.innerHTML = '<p class="hint">بيدوّر…</p>';
+  let topics;
+  try { topics = await loadTopics(); } catch (e) { hits.innerHTML = '<p class="hint">مش قادر يحمّل فهرس المواضيع</p>'; return; }
+  const meta = await loadBabs();
+  const found = topics.filter(t => t.k.indexOf(nq) >= 0).slice(0, 60);
+  if (!found.length) { hits.innerHTML = '<p class="hint">مفيش باب بالموضوع ده. جرّب كلمة تانية زي «الوضوء» أو «الربا».</p>'; return; }
+  hits.innerHTML = `<p class="hint">${ar(found.length)} باب</p>` + found.map(t => {
+    const bk = meta.books.find(x => x.id === t.c) || { name: t.c };
+    return `<button class="bab-book" data-coll="${esc(t.c)}" data-topic-bab="${esc(t.b)}"><span>${esc(t.t)} — ${esc(bk.name)}</span><i>${ar(t.n)} حديثًا</i></button>`;
+  }).join('');
+  if (!hits.dataset.bound) {
+    hits.dataset.bound = '1';
+    hits.addEventListener('click', e => {
+      const b = e.target.closest('[data-topic-bab]');
+      if (b) { $('#hadithSearch').value = ''; openBabBook(b.dataset.coll, b.dataset.topicBab); }
+    });
+  }
+}
+function bindHadModes() {
+  const w = $('#hadModes');
+  if (!w || w.dataset.bound) return;
+  w.dataset.bound = '1';
+  w.addEventListener('click', e => {
+    const b = e.target.closest('.hmod');
+    if (b) setHadMode(b.dataset.mode);
+  });
+}
+function setHadMode(m) {
+  hadMode = m;
+  $$('#hadModes .hmod').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#babsWrap').classList.toggle('hidden', m !== 'babs');
+  $('#hadithGrid').classList.toggle('hidden', m !== 'books');
+  $('#hadithNote').classList.toggle('hidden', m !== 'books');
+  $('#hadithHits').classList.add('hidden');
+  $('#hadithHits').innerHTML = '';
+  $('#hadithSearch').value = '';
+  if (m === 'babs') renderBabs();
 }
 
 async function openHadithBook(id) {
@@ -4190,8 +4347,9 @@ async function openHadithBook(id) {
   openDoc(meta.name, meta.meta || '', '<p class="hint">بحمّل الكتاب… أول مرة بس، وبعدها بيتحفظ على الموبايل.</p>');
   try {
     const b = await ensureBook(id);
-    $('#docBody').innerHTML = hadithItemsHTML(b.list, b.meta) +
-      `<p class="doc-src">${esc(b.meta.source || '')}</p>`;
+    $('#docBody').innerHTML = babHadithHTML(b.list, b.meta) +
+      `<p class="doc-src">${esc(b.meta.source || 'المصدر: fawazahmed0/hadith-api — النص كما هو في الكتاب، والرقم رقم الحديث في كتابه.')}</p>`;
+    bindHadithBody($('#docBody'));
   } catch (e) {
     $('#docBody').innerHTML = '<p class="hint">مش قادر يحمّل الكتاب — اتأكد من النت</p>';
   }
@@ -4203,7 +4361,7 @@ function bindHadithSearch() {
   if (!inp) return;
   inp.addEventListener('input', () => {
     clearTimeout(hadithSearchTimer);
-    hadithSearchTimer = setTimeout(() => runHadithSearch(inp.value.trim()), 450);
+    hadithSearchTimer = setTimeout(() => { const q = inp.value.trim(); if (hadMode === 'babs') searchTopics(q); else runHadithSearch(q); }, 450);
   });
 }
 
@@ -4237,6 +4395,89 @@ async function runHadithSearch(q) {
     </div>`).join('');
 }
 
+/* ---------- التنزيل للأوفلاين ---------- */
+const OFF_CACHE = 'mushaf-offline-v1';
+let offBusy = false;
+function offFmt(b) {
+  return b >= 1048576 ? (ar(Math.round(b / 1048576)) + ' ميجا') : (ar(Math.max(1, Math.round(b / 1024))) + ' ك.ب');
+}
+function offManURL() { return new URL('offline-manifest.json', location.href).href; }
+async function offState() {
+  try {
+    const c = await caches.open(OFF_CACHE);
+    const keys = await c.keys();
+    const m = await c.match(offManURL());
+    const man = m ? await m.json() : null;
+    return { n: keys.length, ver: man ? man.v : '', bytes: man ? man.bytes : 0, total: man ? man.files.length : 0 };
+  } catch (e) { return { n: 0, ver: '', bytes: 0, total: 0 }; }
+}
+async function offRender() {
+  const st = $('#offStatus'), btn = $('#offBtn'), bar = $('#offBar');
+  if (!st || !btn) return;
+  const s = await offState();
+  const saved = localStorage.getItem('offVer') || '';
+  bar.classList.add('hidden');
+  if (!saved || !s.n) {
+    st.textContent = 'التطبيق بيشتغل أونلاين. نزّل كل حاجة مرة واحدة (المصحف والتفسير وأسباب النزول والآيات المتشابهة وكتب الحديث والمواضيع) وبيشتغل بعدها من غير نت.';
+    btn.textContent = 'نزّل المصحف كامل';
+  } else if (saved !== s.ver) {
+    st.innerHTML = 'متخزّن أوفلاين (' + ar(s.n) + ' ملف · ' + offFmt(s.bytes) + ') — فيه تحديث جديد جاهز.';
+    btn.textContent = 'نزّل التحديث';
+  } else {
+    st.innerHTML = 'متاح أوفلاين بالكامل ✓ — ' + ar(s.n) + ' ملف · ' + offFmt(s.bytes) + '.';
+    btn.textContent = 'تحديث البيانات';
+  }
+  btn.disabled = false;
+}
+async function offDownload() {
+  if (offBusy) return;
+  const st = $('#offStatus'), btn = $('#offBtn'), bar = $('#offBar'), fill = $('#offFill');
+  if (!('caches' in window)) { toast('المتصفح ده مش بيدعم التخزين أوفلاين'); return; }
+  offBusy = true; btn.disabled = true; bar.classList.remove('hidden'); fill.style.width = '0%';
+  try {
+    const man = await (await fetch('offline-manifest.json', { cache: 'reload' })).json();
+    const cache = await caches.open(OFF_CACHE);
+    const total = man.files.length;
+    let done = 0, got = 0, fails = 0, idx = 0;
+    const paint = () => {
+      const pct = Math.round(done * 100 / total);
+      fill.style.width = pct + '%';
+      st.textContent = 'بنزّل… ' + ar(pct) + '٪ · ' + offFmt(got) + ' من ' + offFmt(man.bytes);
+    };
+    const worker = async () => {
+      while (idx < man.files.length) {
+        const f = man.files[idx++];
+        const u = new URL(f.u, location.href).href;
+        try {
+          if (await cache.match(u)) { got += f.s || 0; }
+          else {
+            const res = await fetch(u, { cache: 'reload' });
+            if (res && res.ok) { await cache.put(u, res.clone()); got += f.s || 0; }
+            else fails++;
+          }
+        } catch (e) { fails++; }
+        done++;
+        if (done % 5 === 0 || done === total) paint();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    await cache.put(offManURL(), new Response(JSON.stringify(man), { headers: { 'content-type': 'application/json' } }));
+    localStorage.setItem('offVer', man.v);
+    fill.style.width = '100%';
+    await offRender();
+    if (fails) toast('خلص، بس ' + ar(fails) + ' ملف ماجاش — جرّب «تحديث البيانات»');
+  } catch (e) {
+    st.textContent = 'التنزيل وقف — اتأكد من النت وجرّب تاني.';
+    btn.disabled = false;
+  }
+  offBusy = false;
+}
+function bindOffline() {
+  const btn = $('#offBtn');
+  if (btn && !btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', offDownload); }
+  offRender();
+}
+
 /* ---------- ربط الأحداث ---------- */
 function bindNewSections() {
   $$('[data-go]').forEach(b => b.addEventListener('click', () => {
@@ -4266,6 +4507,8 @@ function bindNewSections() {
   const back = $('#docBack');
   if (back) back.addEventListener('click', closeDoc);
   bindHadithSearch();
+  bindHadModes();
+  bindOffline();
 }
 
 try { bindTafsirTab(); } catch (e) { window.__errs.push('tafbind:' + String((e && e.message) || e)); }
