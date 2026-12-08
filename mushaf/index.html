@@ -145,9 +145,10 @@ body { transition: background .2s ease, color .2s ease; }
 #tabMushaf { display: flex; flex-direction: column; }
 
 .continue-card {
-  margin: 12px 16px 0; padding: 12px 14px;
+  width: calc(100% - 32px); box-sizing: border-box;
+  margin: 4px 16px 14px; padding: 12px 14px;
   border: 1px solid var(--line); background: var(--accent-soft); color: var(--text);
-  border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center;
+  border-radius: var(--radius); display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
   font-family: var(--ui-font); font-size: 14px; cursor: pointer; text-align: right;
 }
 .cc-label { color: var(--accent); font-weight: 600; }
@@ -1135,6 +1136,22 @@ body.theme-dark .ayah.tp3-17, body.theme-dark .mp-ayah.tp3-17 { background: hsla
 body.theme-dark .ayah.tp3-18, body.theme-dark .mp-ayah.tp3-18 { background: hsla(315,62%,62%,0.20); border-inline-start-color: hsla(315,72%,70%,0.7); }
 .ayah.tp3-19, .mp-ayah.tp3-19 { background: hsla(93,64%,46%,0.15); border-inline-start: 4px solid hsla(93,60%,42%,0.6); }
 body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla(93,62%,62%,0.20); border-inline-start-color: hsla(93,72%,70%,0.7); }
+/* ===== تبويبات التفسير والختمة ===== */
+.bottom-nav .nav-btn { font-size: 9.5px; }
+.bottom-nav .nav-btn span svg { width: 20px; height: 20px; }
+@media (max-width: 366px) {
+  .bottom-nav .nav-btn { font-size: 8.6px; }
+  .bottom-nav .nav-btn span svg { width: 19px; height: 19px; }
+}
+.taf-list { margin: 0 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+.taf-item { background: var(--card); border-radius: 16px; box-shadow: var(--shadow-sm); overflow: hidden; }
+.taf-item > summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; }
+.taf-item > summary::-webkit-details-marker { display: none; }
+.taf-item[open] > summary { padding-bottom: 4px; }
+.ti-n { flex: 0 0 auto; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.ti-t { flex: 1; font-family: var(--quran-font); font-size: 15.5px; line-height: 2; }
+.ti-body { padding: 0 14px 14px; }
+.ti-text { margin: 0 0 10px; font-size: 13.5px; line-height: 2; }
 </style>
 </head>
 <body class="theme-light">
@@ -1151,7 +1168,33 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
   </header>
 
   <div id="tabMushaf" class="tab-panel">
-    <h2 class="sec-head">متابعة</h2>
+    <h2 class="sec-head">الاختصارات</h2>
+    <div class="quick-grid">
+      <button class="q-tile" data-go="hadith"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.5 4.5h8.6a3 3 0 0 1 3 3v12H9.5a3 3 0 0 1-3-3z"/><path d="M6.5 16.5h11.6"/><path d="M10 8.6h4.6M10 11.6h4.6"/></svg></span><span class="q-lb">الأحاديث</span></button>
+      <button class="q-tile" data-go="stories"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20.5V10"/><path d="M12 12.5C8.4 12.5 5.6 9.7 5.6 6.1c3.6 0 6.4 2.8 6.4 6.4z"/><path d="M12 12.5c3.6 0 6.4-2.8 6.4-6.4-3.6 0-6.4 2.8-6.4 6.4z"/><path d="M8.5 20.5h7"/></svg></span><span class="q-lb">قصص الأنبياء</span></button>
+      <button class="q-tile" data-go="radio"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="2.1"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg></span><span class="q-lb">الإذاعة</span></button>
+      <button class="q-tile" data-go="azkar"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2" stroke-dasharray="1.6 3.1"/><path d="M12 4.8v2.4"/></svg></span><span class="q-lb">الأذكار</span></button>
+      <button class="q-tile" data-go="sabha"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.4"/></svg></span><span class="q-lb">السبحة</span></button>
+      <button class="q-tile" data-go="prayer"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4.6 20v-5.6a7.4 7.4 0 0 1 14.8 0V20"/><path d="M2.8 20h18.4"/><path d="M12 7V4.4"/><circle cx="12" cy="2.6" r="1.1"/></svg></span><span class="q-lb">المواقيت</span></button>
+      <button class="q-tile" data-go="topics"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 6.5h16M4 12h10.5M4 17.5h13"/></svg></span><span class="q-lb">المواضيع</span></button>
+      <button class="q-tile" data-go="more"><span class="q-ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></span><span class="q-lb">المزيد</span></button>
+    </div>
+
+    <h2 class="sec-head">المصحف <span class="sh-note">١١٤ سورة</span></h2>
+    <div class="card card-flush">
+      <div class="search"><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
+      <div class="search-modes">
+        <button type="button" class="smode on" data-mode="surah">السور</button>
+        <button type="button" class="smode" data-mode="ayah">الآيات</button>
+      </div>
+      <ul id="surahList" class="surah-list"></ul>
+      <ul id="ayahResults" class="surah-list hidden"></ul>
+    </div>
+  </div>
+
+  <div id="tabKhatma" class="tab-panel hidden">
+    <h2 class="sec-head">الختمة <span class="sh-note">على الجهاز</span></h2>
+    <h2 class="sec-head" id="continueHead">متابعة</h2>
     <button id="continueBtn" class="continue-card hidden">
       <span class="cc-label">متابعة القراءة</span>
       <span class="cc-value" id="continueValue"></span>
@@ -1188,28 +1231,22 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
       </div>
     </div>
 
-    <h2 class="sec-head">الاختصارات</h2>
-    <div class="quick-grid">
-      <button class="q-tile" data-go="hadith"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.5 4.5h8.6a3 3 0 0 1 3 3v12H9.5a3 3 0 0 1-3-3z"/><path d="M6.5 16.5h11.6"/><path d="M10 8.6h4.6M10 11.6h4.6"/></svg></span><span class="q-lb">الأحاديث</span></button>
-      <button class="q-tile" data-go="stories"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20.5V10"/><path d="M12 12.5C8.4 12.5 5.6 9.7 5.6 6.1c3.6 0 6.4 2.8 6.4 6.4z"/><path d="M12 12.5c3.6 0 6.4-2.8 6.4-6.4-3.6 0-6.4 2.8-6.4 6.4z"/><path d="M8.5 20.5h7"/></svg></span><span class="q-lb">قصص الأنبياء</span></button>
-      <button class="q-tile" data-go="radio"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="2.1"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg></span><span class="q-lb">الإذاعة</span></button>
-      <button class="q-tile" data-go="azkar"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2" stroke-dasharray="1.6 3.1"/><path d="M12 4.8v2.4"/></svg></span><span class="q-lb">الأذكار</span></button>
-      <button class="q-tile" data-go="sabha"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.4"/></svg></span><span class="q-lb">السبحة</span></button>
-      <button class="q-tile" data-go="prayer"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4.6 20v-5.6a7.4 7.4 0 0 1 14.8 0V20"/><path d="M2.8 20h18.4"/><path d="M12 7V4.4"/><circle cx="12" cy="2.6" r="1.1"/></svg></span><span class="q-lb">المواقيت</span></button>
-      <button class="q-tile" data-go="topics"><span class="q-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 6.5h16M4 12h10.5M4 17.5h13"/></svg></span><span class="q-lb">المواضيع</span></button>
-      <button class="q-tile" data-go="more"><span class="q-ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></span><span class="q-lb">المزيد</span></button>
-    </div>
+    <p class="hint" id="posHint" style="margin:0 16px 12px">لسه ما بدأتش القراءة. افتح سورة من تاب المصحف، وموضعك هيتسجل لوحده.</p>
+    <p class="hint" style="margin:0 16px 28px">الختمة وموضع القراءة بيتخزنوا على الجهاز نفسه، من غير حساب ولا تسجيل دخول.</p>
+  </div>
 
-    <h2 class="sec-head">المصحف <span class="sh-note">١١٤ سورة</span></h2>
-    <div class="card card-flush">
-      <div class="search"><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
-      <div class="search-modes">
-        <button type="button" class="smode on" data-mode="surah">السور</button>
-        <button type="button" class="smode" data-mode="ayah">الآيات</button>
+  <div id="tabTafsir" class="tab-panel hidden">
+    <h2 class="sec-head">التفسير <span class="sh-note">الميسر والجلالين</span></h2>
+    <div class="card">
+      <div class="prayer-head"><h3>اختر السورة</h3><select id="tafSurahSelect" aria-label="اختر السورة"></select></div>
+      <div class="seg" id="tafSourceSeg">
+        <button class="seg-btn active" data-taf="muyassar">الميسر</button>
+        <button class="seg-btn" data-taf="jalalayn">الجلالين</button>
       </div>
-      <ul id="surahList" class="surah-list"></ul>
-      <ul id="ayahResults" class="surah-list hidden"></ul>
+      <p class="muted" id="tafSub"></p>
     </div>
+    <div id="tafList" class="taf-list"></div>
+    <p class="hint" style="margin:0 16px 28px">اضغط على الآية تفتح تفسيرها، ومن جوه التفسير تفتح الآية في المصحف.</p>
   </div>
 
   <div id="tabRadio" class="tab-panel hidden">
@@ -1339,10 +1376,11 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="mushaf"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 7C10.3 5.4 8 4.7 4.8 4.7v13.1c3.2 0 5.5.7 7.2 2.2 1.7-1.5 4-2.2 7.2-2.2V4.7C16 4.7 13.7 5.4 12 7z"/><path d="M12 7v13"/></svg></span>المصحف</button>
+    <button class="nav-btn" data-tab="tafsir"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="10.8" cy="10.8" r="5.6"/><path d="M14.9 14.9 19.4 19.4"/><path d="M8.4 9.2h4.8M8.4 11.9h3.2"/></svg></span>التفسير</button>
     <button class="nav-btn" data-tab="hadith"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6.5 4.5h8.6a3 3 0 0 1 3 3v12H9.5a3 3 0 0 1-3-3z"/><path d="M6.5 16.5h11.6"/><path d="M10 8.6h4.6M10 11.6h4.6"/></svg></span>الأحاديث</button>
     <button class="nav-btn" data-tab="stories"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20.5V10"/><path d="M12 12.5C8.4 12.5 5.6 9.7 5.6 6.1c3.6 0 6.4 2.8 6.4 6.4z"/><path d="M12 12.5c3.6 0 6.4-2.8 6.4-6.4-3.6 0-6.4 2.8-6.4 6.4z"/><path d="M8.5 20.5h7"/></svg></span>القصص</button>
+    <button class="nav-btn" data-tab="khatma"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="8.2"/><path d="M8.3 12.3l2.6 2.6 4.8-5.4"/></svg></span>الختمة</button>
     <button class="nav-btn" data-tab="prayer"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4.6 20v-5.6a7.4 7.4 0 0 1 14.8 0V20"/><path d="M2.8 20h18.4"/><path d="M12 7V4.4"/><circle cx="12" cy="2.6" r="1.1"/></svg></span>المواقيت</button>
-    <button class="nav-btn" data-tab="more"><span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></span>المزيد</button>
   </nav>
 </section>
 
@@ -1559,7 +1597,7 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796705001";</script>
+<script>window.__BUILD__="1796705327";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -1905,7 +1943,15 @@ function ayahWord(n) {
 
 function renderContinue() {
   const btn = $('#continueBtn');
-  if (!state.pos) { btn.classList.add('hidden'); return; }
+  const head = $('#continueHead'), hint = $('#posHint');
+  if (!state.pos) {
+    btn.classList.add('hidden');
+    if (head) head.classList.add('hidden');
+    if (hint) hint.classList.remove('hidden');
+    return;
+  }
+  if (head) head.classList.remove('hidden');
+  if (hint) hint.classList.add('hidden');
   const s = DATA.quran.surahs[state.pos.surah - 1];
   $('#continueValue').textContent = `سورة ${s.name} · الآية ${ar(state.pos.ayah)}`;
   btn.classList.remove('hidden');
@@ -2372,29 +2418,97 @@ function todayKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/* ===== حساب المواقيت على الجهاز (طريقة الهيئة المصرية العامة للمساحة) ===== */
+const PT = { fajrAngle: 19.5, ishaAngle: 17.5, asrFactor: 1, sunriseAngle: 0.833 };
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const fixAngle = a => ((a % 360) + 360) % 360;
+const fixHour = h => ((h % 24) + 24) % 24;
+function julianDay(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPos(jd) {
+  const D = jd - 2451545.0;
+  const g = fixAngle(357.529 + 0.98560028 * D);
+  const q = fixAngle(280.459 + 0.98564736 * D);
+  const L = fixAngle(q + 1.915 * Math.sin(g * D2R) + 0.020 * Math.sin(2 * g * D2R));
+  const e = 23.439 - 0.00000036 * D;
+  const RA = Math.atan2(Math.cos(e * D2R) * Math.sin(L * D2R), Math.cos(L * D2R)) / D2R / 15;
+  return { decl: Math.asin(Math.sin(e * D2R) * Math.sin(L * D2R)) / D2R, eqt: q / 15 - fixHour(RA) };
+}
+function solarNoon(jd, t) { return fixHour(12 - sunPos(jd + t).eqt); }
+function angleTime(jd, t, angle, dir, lat) {
+  const decl = sunPos(jd + t).decl;
+  const cosH = (-Math.sin(angle * D2R) - Math.sin(decl * D2R) * Math.sin(lat * D2R)) / (Math.cos(decl * D2R) * Math.cos(lat * D2R));
+  if (!(cosH > -1 && cosH < 1)) return NaN;
+  return solarNoon(jd, t) + dir * (Math.acos(cosH) / D2R) / 15;
+}
+function asrAngleTime(jd, t, factor, lat) {
+  const decl = sunPos(jd + t).decl;
+  return angleTime(jd, t, -Math.atan(1 / (factor + Math.tan(Math.abs(lat - decl) * D2R))) / D2R, 1, lat);
+}
+function localPrayerTimes(lat, lon, date) {
+  const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lon / (15 * 24);
+  const tz = -date.getTimezoneOffset() / 60;
+  const out = h => {
+    if (!isFinite(h)) return '--:--';
+    let mins = Math.round(fixHour(h + tz - lon / 15) * 60);
+    mins = ((mins % 1440) + 1440) % 1440;
+    return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+  };
+  return {
+    Fajr: out(angleTime(jd, 5 / 24, PT.fajrAngle, -1, lat)),
+    Sunrise: out(angleTime(jd, 6 / 24, PT.sunriseAngle, -1, lat)),
+    Dhuhr: out(solarNoon(jd, 12 / 24)),
+    Asr: out(asrAngleTime(jd, 13 / 24, PT.asrFactor, lat)),
+    Maghrib: out(angleTime(jd, 18 / 24, PT.sunriseAngle, 1, lat)),
+    Isha: out(angleTime(jd, 18 / 24, PT.ishaAngle, 1, lat))
+  };
+}
+function hijriToday() {
+  try {
+    const fmt = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+    return fmt.format(new Date());
+  } catch (e) { return ''; }
+}
+
 async function loadPrayers(force) {
   const c = cityObj();
   const key = `prayer.${c.id}.${todayKey()}`;
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
-  if (cached && !force && cached.hijri) { prayerState.data = cached; renderPrayers(); return; }
+  if (cached && !force && cached.hijri && cached.local) { prayerState.data = cached; renderPrayers(); return; }
 
   const d = new Date();
-  const dstr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-  const url = `https://api.aladhan.com/v1/timings/${dstr}?latitude=${c.lat}&longitude=${c.lon}&method=5&timezonestring=Africa%2FCairo`;
+  let data = null;
   try {
-    const res = await fetch(url);
-    const j = await res.json();
-    const t = j.data.timings;
-    const hj = j.data.date.hijri;
-    const hijri = hj ? `${ar(+hj.day)} ${hj.month.ar} ${ar(+hj.year)} هـ` : '';
-    const data = { Fajr: t.Fajr, Dhuhr: t.Dhuhr, Asr: t.Asr, Maghrib: t.Maghrib, Isha: t.Isha, Sunrise: t.Sunrise, date: arabicDate(new Date()), hijri, method: j.data.meta.method.name };
-    prayerState.data = data;
-    try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
-    renderPrayers();
-  } catch (e) {
-    $('#prayerList').innerHTML = '<li class="empty">مش قادر يجيب المواقيت — اتأكد من النت</li>';
+    const t = localPrayerTimes(c.lat, c.lon, d);
+    if (t.Fajr !== '--:--' && t.Isha !== '--:--' && t.Dhuhr !== '--:--') {
+      data = { Fajr: t.Fajr, Sunrise: t.Sunrise, Dhuhr: t.Dhuhr, Asr: t.Asr, Maghrib: t.Maghrib, Isha: t.Isha,
+        date: arabicDate(d), hijri: hijriToday(), method: 'حسب طريقة الهيئة المصرية العامة للمساحة', local: true };
+    }
+  } catch (e) { window.__errs.push('prayer:' + String((e && e.message) || e)); }
+
+  if (!data) {
+    const dstr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    const url = `https://api.aladhan.com/v1/timings/${dstr}?latitude=${c.lat}&longitude=${c.lon}&method=5&timezonestring=Africa%2FCairo`;
+    try {
+      const res = await fetch(url);
+      const j = await res.json();
+      const t = j.data.timings;
+      const hj = j.data.date.hijri;
+      data = { Fajr: t.Fajr, Dhuhr: t.Dhuhr, Asr: t.Asr, Maghrib: t.Maghrib, Isha: t.Isha, Sunrise: t.Sunrise,
+        date: arabicDate(new Date()), hijri: hj ? `${ar(+hj.day)} ${hj.month.ar} ${ar(+hj.year)} هـ` : '',
+        method: j.data.meta.method.name };
+    } catch (e) {
+      $('#prayerList').innerHTML = '<li class="empty">مش قادر يحسب المواقيت — جرّب تاني</li>';
+      return;
+    }
   }
+  prayerState.data = data;
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+  renderPrayers();
 }
 
 const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -2533,18 +2647,77 @@ function renderLegendBar() {
   }
 }
 
+/* ================= تبويب التفسير ================= */
+function tafSource() { return store.get('taf', 'muyassar') === 'jalalayn' ? 'jalalayn' : 'muyassar'; }
+function tafAyahText(s, a) {
+  const surah = DATA.quran && DATA.quran.surahs[s - 1];
+  if (!surah || !surah.ayahs[a - 1]) return '';
+  return surah.ayahs[a - 1].map(x => x[1]).join('');
+}
+async function renderTafsirTab() {
+  const sel = $('#tafSurahSelect');
+  if (!sel) return;
+  if (!sel.options.length) {
+    sel.innerHTML = DATA.quran.surahs.map((su, i) => `<option value="${i + 1}">(${ar(i + 1)}) ${su.name}</option>`).join('');
+    sel.value = String(state.pos ? state.pos.surah : 1);
+  }
+  const src = tafSource();
+  $$('#tafSourceSeg .seg-btn').forEach(bt => bt.classList.toggle('active', bt.dataset.taf === src));
+  const s = +(sel.value || 1);
+  $('#tafSub').textContent = TAF_NAMES[src] + ' · سورة ' + DATA.quran.surahs[s - 1].name + ' · ' + ayahWord(DATA.quran.surahs[s - 1].ayahs.length);
+  $('#tafList').innerHTML = '<p class="muted" style="margin:0 16px">بيحمّل التفسير…</p>';
+  try { await loadPart(src === 'jalalayn' ? 'tafsir2' : 'tafsir'); } catch (e) {
+    $('#tafList').innerHTML = '<p class="muted" style="margin:0 16px">مش قادر يحمّل التفسير — اتأكد من النت</p>';
+    return;
+  }
+  const srcData = src === 'jalalayn' ? DATA.tafsir2 : DATA.tafsir;
+  const arr = (srcData && srcData.surahs && srcData.surahs[s - 1]) || [];
+  $('#tafList').innerHTML = DATA.quran.surahs[s - 1].ayahs.map((_, i) =>
+    `<details class="taf-item" data-a="${i + 1}"><summary><span class="ti-n">${ar(i + 1)}</span><span class="ti-t">${tafAyahText(s, i + 1)}</span></summary><div class="ti-body"></div></details>`).join('');
+  $$('#tafList .taf-item').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    const body = d.querySelector('.ti-body');
+    if (body.dataset.filled) return;
+    body.dataset.filled = '1';
+    const a = +d.dataset.a;
+    body.innerHTML = '<p class="ti-text">' + esc(arr[a - 1] || 'التفسير مش متاح') + '</p>' +
+      '<button type="button" class="mini" data-open="' + s + ':' + a + '">افتح الآية في المصحف</button>';
+  }));
+}
+function bindTafsirTab() {
+  const sel = $('#tafSurahSelect');
+  if (sel) sel.addEventListener('change', () => renderTafsirTab());
+  const seg = $('#tafSourceSeg');
+  if (seg) seg.addEventListener('click', e => {
+    const bt = e.target.closest('button[data-taf]');
+    if (!bt) return;
+    store.set('taf', bt.dataset.taf);
+    renderTafsirTab();
+  });
+  const list = $('#tafList');
+  if (list) list.addEventListener('click', e => {
+    const bt = e.target.closest('button[data-open]');
+    if (!bt) return;
+    const parts = bt.dataset.open.split(':').map(Number);
+    openSurah(parts[0], parts[1], { top: true });
+  });
+}
+
 /* ================= التنقل ================= */
 function switchTab(tab) {
   state.tab = tab;
   const hm = $('#home'); if (hm) hm.dataset.tab = tab;
   const dv = $('#docView'); if (dv) dv.classList.add('hidden');
   $('#home').classList.remove('hidden');
-  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  [['mushaf','#tabMushaf'],['radio','#tabRadio'],['prayer','#tabPrayer'],['azkar','#tabAzkar'],
+  const navKey = ['radio', 'azkar', 'sabha', 'topics', 'more'].includes(tab) ? 'mushaf' : tab;
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === navKey));
+  [['mushaf','#tabMushaf'],['tafsir','#tabTafsir'],['khatma','#tabKhatma'],['radio','#tabRadio'],['prayer','#tabPrayer'],['azkar','#tabAzkar'],
    ['sabha','#tabSabha'],['topics','#tabTopics'],['more','#tabMore'],['stories','#tabStories'],
    ['hadith','#tabHadith']].forEach(([k, sel]) => {
     const el = $(sel); if (el) el.classList.toggle('hidden', tab !== k);
   });
+  if (tab === 'tafsir') renderTafsirTab();
+  if (tab === 'khatma') { renderContinue(); renderKhatma(); }
   if (tab === 'prayer') loadPrayers(false);
   if (tab === 'azkar') renderAzkar();
   if (tab === 'sabha') renderSabha();
@@ -4026,6 +4199,8 @@ function bindNewSections() {
   if (back) back.addEventListener('click', closeDoc);
   bindHadithSearch();
 }
+
+try { bindTafsirTab(); } catch (e) { window.__errs.push('tafbind:' + String((e && e.message) || e)); }
 
 window.__beforeInit = true;
 init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e)); });
