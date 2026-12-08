@@ -141,7 +141,7 @@ body { transition: background .2s ease, color .2s ease; }
 .icon-btn.big { width: 46px; height: 46px; font-size: 22px; }
 
 /* ===== الرئيسية ===== */
-.tab-panel { flex: 1; overflow-y: auto; padding-bottom: 78px; -webkit-overflow-scrolling: touch; }
+.tab-panel { flex: 1; overflow-y: auto; padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
 #tabMushaf { display: flex; flex-direction: column; }
 
 .continue-card {
@@ -1618,7 +1618,7 @@ body.theme-dark .ayah.tp3-19, body.theme-dark .mp-ayah.tp3-19 { background: hsla
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796706626";</script>
+<script>window.__BUILD__="1796706837";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2053,7 +2053,7 @@ function openSurah(n, ayah, opts = {}) {
   });
   updatePlayerBar();
   savePos();
-  if (!opts.silent) history.pushState({ reader: true, surah: n }, '', '#s/' + n + (state.ayah > 1 ? '/' + state.ayah : ''));
+  if (!opts.silent) history.pushState({ scr: 'reader', surah: n, ayah: state.ayah }, '', '#s/' + n + (state.ayah > 1 ? '/' + state.ayah : ''));
 }
 
 
@@ -2731,7 +2731,7 @@ function bindTafsirTab() {
 }
 
 /* ================= التنقل ================= */
-function switchTab(tab) {
+function switchTab(tab, opts = {}) {
   state.tab = tab;
   const hm = $('#home'); if (hm) hm.dataset.tab = tab;
   const dv = $('#docView'); if (dv) dv.classList.add('hidden');
@@ -2752,6 +2752,16 @@ function switchTab(tab) {
   if (tab === 'topics') openTopics();
   if (tab === 'stories') renderStories();
   if (tab === 'hadith') renderHadith();
+  if (!opts.silent) {
+    const st = history.state || {};
+    if (tab === 'home') {
+      if (st.scr === 'tab') history.back();
+    } else if (st.scr === 'tab') {
+      history.replaceState({ scr: 'tab', tab: tab }, '', location.href);
+    } else {
+      history.pushState({ scr: 'tab', tab: tab }, '', location.href);
+    }
+  }
 }
 
 function savePos() {
@@ -2759,7 +2769,7 @@ function savePos() {
   store.set('pos', state.pos);
 }
 
-function showSurahs() {
+function showSurahs(opts = {}) {
   $('#home').classList.add('hidden');
   $('#reader').classList.add('hidden');
   const dv = $('#docView'); if (dv) dv.classList.add('hidden');
@@ -2767,6 +2777,7 @@ function showSurahs() {
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
   renderSurahList($('#searchInput').value || '');
   const body = $('#surahsBody'); if (body) body.scrollTop = 0;
+  if (!opts.silent) history.pushState({ scr: 'surahs' }, '', location.href);
 }
 
 function goHome() {
@@ -2805,7 +2816,7 @@ function bind() {
   });
 
   // القراءة
-  $('#backBtn').addEventListener('click', () => { stopAll(); goHome(); history.replaceState({}, '', location.pathname); });
+  $('#backBtn').addEventListener('click', () => { stopAll(); if (history.state && history.state.scr === 'reader') history.back(); else goHome(); });
   $('#surahNav').addEventListener('click', e => {
     const b = e.target.closest('button[data-go]');
     if (b && b.dataset.go) { stopAll(); openSurah(+b.dataset.go, 1, { top: true }); }
@@ -3159,9 +3170,15 @@ function bind() {
     toast('العداد رجع من الأول');
   });
 
-  // الرجوع بالأندرويد
-  window.addEventListener('popstate', () => {
-    if (!$('#reader').classList.contains('hidden')) { stopAll(); goHome(); }
+  // الرجوع بالأندرويد أو زرار المتصفح: القراءة ← السور ← الرئيسية، ومن أي تاب ← الرئيسية
+  window.addEventListener('popstate', e => {
+    const st = e.state || { scr: 'home' };
+    if (st.scr === 'reader') { openSurah(st.surah || 1, st.ayah || 1, { silent: true }); return; }
+    stopAll();
+    const dv = $('#docView'); if (dv) dv.classList.add('hidden');
+    if (st.scr === 'surahs') { showSurahs({ silent: true }); return; }
+    if (st.scr === 'tab' && st.tab && st.tab !== 'home') { switchTab(st.tab, { silent: true }); return; }
+    switchTab('home', { silent: true });
   });
 
   // تسجيل آخر موضع عند السكرول
@@ -3789,15 +3806,17 @@ async function init() {
   }).catch(() => {});
   buildWordIndex();
   renderKhatma();
-  switchTab('home');
+  history.replaceState({ scr: 'home' }, '', location.href);
+  switchTab('home', { silent: true });
 
   // فتح سورة من الرابط #s/2/255
   const m = location.hash.match(/^#s\/(\d+)(?:\/(\d+))?/);
-  if (m) openSurah(+m[1], m[2] ? +m[2] : 1);
+  if (m) { history.pushState({ scr: 'surahs' }, '', location.href); openSurah(+m[1], m[2] ? +m[2] : 1); }
   // فتح صفحة من الرابط #p/106 — بيفتح أول آية في الصفحة دي
   const mp = location.hash.match(/^#p\/(\d+)/);
   if (mp) {
     const fa = firstAyahOfPage(Math.min(604, Math.max(1, +mp[1]))) || [1, 1];
+    history.pushState({ scr: 'surahs' }, '', location.href);
     openSurah(fa[0], fa[1], { top: true });
   }
   if ('serviceWorker' in navigator) {
@@ -3882,7 +3901,7 @@ function bindTopics() {
       if (!card) return;
       const s = topicsFor(topicState.surah);
       if (!s) return;
-      switchTab('home');
+      switchTab('home', { silent: true });
       openSurah(s.n, +card.dataset.f, { top: true });
     });
   }
@@ -4038,9 +4057,11 @@ function openDoc(title, sub, html) {
   $('#reader').classList.add('hidden');
   $('#docView').classList.remove('hidden');
   $('#docBody').scrollTop = 0;
+  history.pushState({ scr: 'doc' }, '', location.href);
 }
 
 function closeDoc() {
+  if (history.state && history.state.scr === 'doc') { history.back(); return; }
   $('#docView').classList.add('hidden');
   $('#home').classList.remove('hidden');
 }
@@ -4087,6 +4108,7 @@ function openStory(id) {
   $('#home').classList.add('hidden');
   $('#reader').classList.add('hidden');
   $('#docView').classList.remove('hidden');
+  history.pushState({ scr: 'doc' }, '', location.href);
   docMore();
 }
 
@@ -4223,7 +4245,7 @@ function bindNewSections() {
     switchTab(g);
   }));
   const sb = $('#surahsBackBtn');
-  if (sb) sb.addEventListener('click', () => { stopAll(); switchTab('home'); });
+  if (sb) sb.addEventListener('click', () => { stopAll(); if (history.state && history.state.scr === 'surahs') history.back(); else switchTab('home'); });
   const sl = $('#storyList');
   if (sl) sl.addEventListener('click', e => {
     const s = e.target.closest('[data-story]');
