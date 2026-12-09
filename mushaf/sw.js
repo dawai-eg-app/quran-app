@@ -1,4 +1,4 @@
-const VERSION = '1796813648';
+const VERSION = '1796814377';
 const CACHE = 'mushaf-' + VERSION;
 // كاش الأوفلاين منفصل تماماً: مش بيتمسح مع تحديث التطبيق، وبيتحدّث بس بزرار «تحديث البيانات»
 const OFF = 'mushaf-offline-v1';

@@ -1237,6 +1237,18 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
 .about-card { width: calc(100% - 32px); text-align: right; cursor: pointer; font-family: var(--ui-font); display: block; }
 .about-more { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--accent); }
 #docBody { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+/* ===== خرائط الحفظ ===== */
+.kh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;padding:0 16px 28px}
+.kh-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;cursor:pointer}
+.kh-card:active{transform:scale(.98)}
+.kh-num{width:42px;height:42px;border-radius:12px;background:var(--gold,#C6A02A);color:#0B3D2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
+.kh-t{font-size:16px;font-weight:700}
+.kh-s{font-size:12px;opacity:.62}
+.kh-view{position:fixed;inset:0;z-index:90;background:#0a0f0d;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+.kh-view img{display:block;width:100%;height:auto;background:#fbf7ee}
+.kh-close{position:fixed;top:12px;left:12px;z-index:91;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#0B3D2E;font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.kh-tip{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:91;background:rgba(0,0,0,.6);color:#f4f1e6;font-size:12px;padding:6px 12px;border-radius:20px}
 </style>
 </head>
 <body class="theme-light">
@@ -1394,6 +1406,12 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
     <p class="hint">كل موضوع بيجمع الآيات اللي بتتكلم فيه، والأرقام هي أرقام الآيات في السورة. اضغط على الموضوع تفتح آياته في المصحف.</p>
   </div>
 
+  <div id="tabKhareetat" class="tab-panel hidden">
+    <h2 class="sec-head">خرائط الحفظ</h2>
+    <p class="muted" style="margin:0 16px 14px">خريطة لكل سورة: موضوعاتها وأرقام آياتها وكلمات الآيات نفسها. اضغط على السورة تفتح الخريطة، وزوّم بإصبعين.</p>
+    <div class="kh-grid" id="khGrid"></div>
+  </div>
+
   <div id="tabSabha" class="tab-panel hidden">
     <h2 class="sec-head">السبحة</h2>
     <div class="card sabha-card">
@@ -1449,6 +1467,7 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
       <button class="more-card" data-go="azkar"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2" stroke-dasharray="1.6 3.1"/><path d="M12 4.8v2.4"/></svg></span><span class="more-t">الأذكار</span><span class="more-s">الصباح والمساء ورمضان</span></button>
       <button class="more-card" data-go="sabha"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.4"/></svg></span><span class="more-t">السبحة</span><span class="more-s">عدّاد الذكر اليومي</span></button>
       <button class="more-card" data-go="topics"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 6.5h16M4 12h10.5M4 17.5h13"/></svg></span><span class="more-t">المواضيع</span><span class="more-s">خريطة مواضيع كل سورة</span></button>
+      <button class="more-card" data-go="khareetat"><span class="more-ic"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="4.5" width="7" height="6" rx="1.6"/><rect x="13" y="4.5" width="7" height="6" rx="1.6"/><rect x="8.5" y="13.5" width="7" height="6" rx="1.6"/><path d="M7.5 10.5v3h9v-3"/></svg></span><span class="more-t">خرائط الحفظ</span><span class="more-s">خريطة لكل سورة للحفظ</span></button>
     </div>
     <h2 class="sec-head">الأوفلاين</h2>
     <div class="card off-card">
@@ -1708,7 +1727,7 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796813648";</script>
+<script>window.__BUILD__="1796814377";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2852,10 +2871,10 @@ function switchTab(tab, opts = {}) {
   const dv = $('#docView'); if (dv) dv.classList.add('hidden');
   $('#home').classList.remove('hidden');
   const su = $('#surahs'); if (su) su.classList.add('hidden');
-  const navKey = ['radio', 'azkar', 'sabha', 'topics', 'more'].includes(tab) ? 'home' : tab;
+  const navKey = ['radio', 'azkar', 'sabha', 'topics', 'khareetat', 'more'].includes(tab) ? 'home' : tab;
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === navKey));
   [['home','#tabMushaf'],['tafsir','#tabTafsir'],['khatma','#tabKhatma'],['radio','#tabRadio'],['prayer','#tabPrayer'],['azkar','#tabAzkar'],
-   ['sabha','#tabSabha'],['topics','#tabTopics'],['more','#tabMore'],['stories','#tabStories'],
+   ['sabha','#tabSabha'],['topics','#tabTopics'],['khareetat','#tabKhareetat'],['more','#tabMore'],['stories','#tabStories'],
    ['hadith','#tabHadith']].forEach(([k, sel]) => {
     const el = $(sel); if (el) el.classList.toggle('hidden', tab !== k);
   });
@@ -2865,6 +2884,7 @@ function switchTab(tab, opts = {}) {
   if (tab === 'azkar') renderAzkar();
   if (tab === 'sabha') renderSabha();
   if (tab === 'topics') openTopics();
+  if (tab === 'khareetat') renderKhareetat();
   if (tab === 'stories') renderStories();
   if (tab === 'hadith') renderHadith();
   if (!opts.silent) {
@@ -3287,6 +3307,8 @@ function bind() {
 
   // الرجوع بالأندرويد أو زرار المتصفح: القراءة ← السور ← الرئيسية، ومن أي تاب ← الرئيسية
   window.addEventListener('popstate', e => {
+    const kv = $('#khView');
+    if (kv && !kv.classList.contains('hidden')) { closeKhareetat(); return; }
     const st = e.state || { scr: 'home' };
     if (st.scr === 'reader') { openSurah(st.surah || 1, st.ayah || 1, { silent: true }); return; }
     stopAll();
@@ -4601,8 +4623,75 @@ function bindOffline() {
   offRender();
 }
 
+/* ================= خرائط الحفظ ================= */
+let KH_DATA = null;
+async function khLoad() {
+  if (KH_DATA) return KH_DATA;
+  try { KH_DATA = await (await fetch('maps/khareetat-7222e56f.json')).json(); }
+  catch (e) { KH_DATA = { maps: [] }; }
+  return KH_DATA;
+}
+async function renderKhareetat() {
+  const g = $('#khGrid');
+  if (!g) return;
+  const d = await khLoad();
+  const list = d.maps || [];
+  g.innerHTML = list.length
+    ? list.map(m => '<button class="kh-card" type="button" data-kh="' + esc(m.file) + '" data-name="' + esc(m.name) + '">'
+        + '<span class="kh-num">' + ar(m.n) + '</span><span class="kh-t">' + esc(m.name) + '</span>'
+        + '<span class="kh-s">' + ar(m.count) + ' آية</span></button>').join('')
+    : '<p class="muted" style="grid-column:1/-1">لسه مفيش خرائط.</p>';
+}
+function openKhareetat(file, name) {
+  const v = $('#khView'), img = $('#khImg');
+  if (!v || !img) return;
+  img.alt = 'خريطة حفظ سورة ' + (name || '');
+  img.src = 'maps/' + file;
+  v.classList.remove('hidden');
+  v.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  // بنسجّل خطوة في الهيستوري عشان زرار الرجوع في أندرويد يقفل الخريطة، مش يخرج من التطبيق
+  history.pushState({ scr: 'khareetat' }, '', location.hash || '#khareetat');
+}
+async function khFromHash() {
+  const h = location.hash || '';
+  if (h.indexOf('#khareetat') !== 0) return;
+  switchTab('khareetat');
+  const n = (h.split('/')[1] || '').replace(/\D/g, '');
+  if (n) {
+    const d = await khLoad();
+    const m = (d.maps || []).find(x => String(x.n) === String(+n));
+    if (m) openKhareetat(m.file, m.name);
+  }
+}
+setTimeout(khFromHash, 1500);
+window.addEventListener('hashchange', khFromHash);
+
+
+function closeKhareetat() {
+  const v = $('#khView'), img = $('#khImg');
+  if (!v) return;
+  v.classList.add('hidden');
+  document.body.style.overflow = '';
+  if (img) img.removeAttribute('src');
+}
+
+function khBack() {
+  if (history.state && history.state.scr === 'khareetat') history.back();
+  else closeKhareetat();
+}
+
 /* ---------- ربط الأحداث ---------- */
 function bindNewSections() {
+  const khg = $('#khGrid');
+  if (khg) khg.addEventListener('click', e => {
+    const c = e.target.closest('[data-kh]');
+    if (c) openKhareetat(c.dataset.kh, c.dataset.name);
+  });
+  const khc = $('#khClose');
+  if (khc) khc.addEventListener('click', khBack);
+  const khv = $('#khView');
+  if (khv) khv.addEventListener('click', e => { if (e.target === khv) khBack(); });
   $$('[data-go]').forEach(b => b.addEventListener('click', () => {
     const g = b.dataset.go;
     if (g === 'surahs') { showSurahs(); return; }
@@ -4642,5 +4731,10 @@ window.__beforeInit = true;
 init().catch(e => { window.__errs.push('init:' + String((e && e.message) || e)); });
 
 </script>
+<div id="khView" class="kh-view hidden">
+  <button id="khClose" class="kh-close" type="button" aria-label="إغلاق">✕</button>
+  <img id="khImg" alt="خريطة حفظ">
+  <span class="kh-tip">زوّم بإصبعين</span>
+</div>
 </body>
 </html>
