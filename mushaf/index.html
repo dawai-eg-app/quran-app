@@ -1708,7 +1708,7 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796793083";</script>
+<script>window.__BUILD__="1796813648";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -4517,6 +4517,14 @@ async function offRender() {
   }
   btn.disabled = false;
 }
+/* بصمة قصيرة (أول ١٢ حرف من SHA-256) — بنقارن بيها الملفات، مش بالحجم */
+async function offSha12(buf) {
+  try {
+    const d = await crypto.subtle.digest('SHA-256', buf);
+    return [...new Uint8Array(d)].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return ''; }
+}
+
 async function offDownload() {
   if (offBusy) return;
   const st = $('#offStatus'), btn = $('#offBtn'), bar = $('#offBar'), fill = $('#offFill');
@@ -4526,8 +4534,11 @@ async function offDownload() {
     const man = await (await fetch('offline-manifest.json', { cache: 'reload' })).json();
     let cache = await caches.open(OFF_CACHE);
     const oldManRes = await cache.match(offManURL());
-    const oldV = oldManRes ? ((await oldManRes.json().catch(() => ({}))).v || '') : '';
-    // لو المانيفست اتغيّر: بنشيل الملفات اللي مابقاش ليها لازمة، والباقي بيتحقق من حجمه تحت
+    const oldMan = oldManRes ? await oldManRes.json().catch(() => null) : null;
+    const oldV = (oldMan && oldMan.v) || '';
+    // بصمات النسخة القديمة المتخزنة — بيها بنعرف بالظبط أنهي ملف اتغير
+    const oldH = new Map(((oldMan && oldMan.files) || []).filter(f => f && f.h).map(f => [f.u, f.h]));
+    // لو المانيفست اتغيّر: بنشيل الملفات اللي مابقاش ليها لازمة، والباقي بيتحقق من بصمته تحت
     if (oldV && oldV !== man.v) {
       const keep = new Set(man.files.map(f => new URL(f.u, location.href).href));
       for (const k of await cache.keys()) {
@@ -4547,12 +4558,23 @@ async function offDownload() {
         const u = new URL(f.u, location.href).href;
         try {
           const hit = await cache.match(u);
-          const len = hit ? hit.headers.get('content-length') : null;
-          // بنتخطى الملف بس لو حجمه هو هو — أي اختلاف في الحجم يعني محتاج يتنزّل تاني
-          if (hit && (!f.s || !len || +len === f.s)) { got += f.s || 0; }
+          let fresh = false;
+          if (hit) {
+            if (f.h) {
+              const prev = oldH.get(f.u);
+              if (prev) fresh = (prev === f.h);
+              // كاش قديم من غير بصمات: بنحسب بصمة اللي متخزّن ونقارنها بالجديدة
+              else { try { fresh = (await offSha12(await (await hit.clone()).arrayBuffer())) === f.h; } catch (e) { fresh = false; } }
+            } else {
+              const len = hit.headers.get('content-length');
+              fresh = (!f.s || !len || +len === f.s);
+            }
+          }
+          if (fresh) { got += f.s || 0; }
           else {
             if (hit) await cache.delete(u);
-            const res = await fetch(u, { cache: 'reload' });
+            // raw=1 معناها للـservice worker: هات من الشبكة مباشرةً، متجيبش من أي كاش
+            const res = await fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'raw=1', { cache: 'reload' });
             if (res && res.ok) { await cache.put(u, res.clone()); got += f.s || 0; }
             else fails++;
           }

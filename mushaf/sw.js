@@ -1,4 +1,4 @@
-const VERSION = '1796793083';
+const VERSION = '1796813648';
 const CACHE = 'mushaf-' + VERSION;
 // كاش الأوفلاين منفصل تماماً: مش بيتمسح مع تحديث التطبيق، وبيتحدّث بس بزرار «تحديث البيانات»
 const OFF = 'mushaf-offline-v1';
@@ -42,6 +42,13 @@ self.addEventListener('fetch', e => {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (!inScope(url)) return;   // ما يتدخلش في mushaf2 ولا أي مسار تاني
+
+  // طلبات التحميل الأوفلاين بتيجي بـ raw=1: دي لازم تروح للشبكة على طول،
+  // من غير كاش الأوفلاين ولا كاش التطبيق (وإلا الملف القديم هو اللي يرجع)
+  if (url.searchParams.has('raw')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   // المانيفست: من الشبكة الأول دايماً — لو اتخد من الكاش، التطبيق مايشوفش التحديث أبداً
   if (url.pathname.endsWith('offline-manifest.json')) {
