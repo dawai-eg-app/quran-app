@@ -1,4 +1,4 @@
-const VERSION = '1796732257';
+const VERSION = '1796793083';
 const CACHE = 'mushaf-' + VERSION;
 // كاش الأوفلاين منفصل تماماً: مش بيتمسح مع تحديث التطبيق، وبيتحدّث بس بزرار «تحديث البيانات»
 const OFF = 'mushaf-offline-v1';
@@ -7,7 +7,7 @@ const SCOPE = self.registration.scope;
 // الصفحة الأساسية + الملفات الثابتة + البيانات (عشان المصحف والتفسير يشتغلوا أوفلاين)
 const SHELL = ['index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png',
-  'fonts/UthmanicHafs1Ver18.woff2'];
+  'fonts/UthmanicHafs1Ver18.woff2', 'fonts/AmiriQuran.woff2'];
 const DATA = ['data.json', 'tafsir.json', 'tafsir2.json', 'azkar.json', 'topics.json', 'links.json', 'stories.json'];
 
 self.addEventListener('install', e => {
@@ -43,10 +43,25 @@ self.addEventListener('fetch', e => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (!inScope(url)) return;   // ما يتدخلش في mushaf2 ولا أي مسار تاني
 
+  // المانيفست: من الشبكة الأول دايماً — لو اتخد من الكاش، التطبيق مايشوفش التحديث أبداً
+  if (url.pathname.endsWith('offline-manifest.json')) {
+    e.respondWith((async () => {
+      try { return await fetch(req, { cache: 'no-store' }); }
+      catch (err) {
+        const off = await caches.open(OFF);
+        const hit = await off.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+
   const isPage = req.mode === 'navigate' || /\/$/.test(url.pathname) || /\.html$/.test(url.pathname);
 
   if (isPage) {
-    // الصفحة: من الشبكة الأول، ولو مفيش نت نرجّع النسخة المتخزنة
+    // الصفحة: من الشبكة الأول، ولو مفيش نت نرجّع النسخة المتخزنة من كاش التطبيق بس
+    // (مش كاش الأوفلاين — عشان ما نرجعش شلّ قديم)
     e.respondWith((async () => {
       try {
         const res = await fetch(req, { cache: 'no-store' });
@@ -56,7 +71,8 @@ self.addEventListener('fetch', e => {
         }
         return res;
       } catch (err) {
-        const hit = await caches.match(req, { ignoreSearch: true }) || await caches.match('index.html');
+        const c = await caches.open(CACHE);
+        const hit = (await c.match(req, { ignoreSearch: true })) || (await c.match('index.html'));
         if (hit) return hit;
         throw err;
       }

@@ -345,7 +345,9 @@ body.theme-dark .ayah-num { color: #d8c48a; background-image: url("data:image/sv
 .tj-madda_permissible { color: var(--tj-madda2); }
 .tj-madda_obligatory { color: var(--tj-madda3); }
 .tj-madda_necessary { color: var(--tj-madda4); }
-.tj-ham_wasl, .tj-laam_shamsiyah, .tj-slnt { color: var(--tj-muted); }
+.tj-ham_wasl, .tj-laam_shamsiyah { color: var(--tj-muted); }
+/* علامات الحروف الصامتة (زي الصفر المستدير بعد «كانوا») تتلوّن بلون النص نفسه، مش رمادي */
+.tj-slnt { color: inherit; }
 
 body.tajweed-off .ayah-text [class^="tj-"],
 body.tajweed-off .ayah-text [class*=" tj-"] { color: inherit !important; }
@@ -707,31 +709,32 @@ body.theme-dark .qibla-dir { color: #d8c48a; }
 .mushaf-page .mp-line { flex: 0 0 auto; white-space: nowrap; }
 
 /* ===== ألوان المواضيع ===== */
-.ayah.tp-0 { background: rgba(11,61,46,0.151); }
-.ayah.tp-1 { background: rgba(21,101,192,0.151); }
-.ayah.tp-2 { background: rgba(168,132,58,0.220); }
-.ayah.tp-3 { background: rgba(123,31,162,0.151); }
-.ayah.tp-4 { background: rgba(0,121,107,0.151); }
-.ayah.tp-5 { background: rgba(194,24,91,0.138); }
-.ayah.tp-6 { background: rgba(93,64,55,0.151); }
-.ayah.tp-7 { background: rgba(40,53,147,0.151); }
-.ayah[class*="tp-"] { border-inline-start: 3px solid rgba(11,61,46,.30); }
-.ayah.tp-1 { border-inline-start-color: rgba(21,101,192,0.51); }
-.ayah.tp-2 { border-inline-start-color: rgba(168,132,58,0.62); }
-.ayah.tp-3 { border-inline-start-color: rgba(123,31,162,0.51); }
-.ayah.tp-4 { border-inline-start-color: rgba(0,121,107,0.51); }
-.ayah.tp-5 { border-inline-start-color: rgba(194,24,91,0.43); }
-.ayah.tp-6 { border-inline-start-color: rgba(93,64,55,0.46); }
-.ayah.tp-7 { border-inline-start-color: rgba(40,53,147,0.51); }
+/* التلوين بيتحط كطبقة فوق لون الكارت، عشان الكارت يفضل شكله كارت */
+.ayah.tp-0 { background-image: linear-gradient(rgba(11,61,46,.22), rgba(11,61,46,.22)); }
+.ayah.tp-1 { background-image: linear-gradient(rgba(21,101,192,.22), rgba(21,101,192,.22)); }
+.ayah.tp-2 { background-image: linear-gradient(rgba(168,132,58,.30), rgba(168,132,58,.30)); }
+.ayah.tp-3 { background-image: linear-gradient(rgba(123,31,162,.22), rgba(123,31,162,.22)); }
+.ayah.tp-4 { background-image: linear-gradient(rgba(0,121,107,.22), rgba(0,121,107,.22)); }
+.ayah.tp-5 { background-image: linear-gradient(rgba(194,24,91,.20), rgba(194,24,91,.20)); }
+.ayah.tp-6 { background-image: linear-gradient(rgba(93,64,55,.22), rgba(93,64,55,.22)); }
+.ayah.tp-7 { background-image: linear-gradient(rgba(40,53,147,.22), rgba(40,53,147,.22)); }
+.ayah[class*="tp-"] { border-inline-start: 4px solid rgba(11,61,46,.75); }
+.ayah.tp-1 { border-inline-start-color: rgba(21,101,192,0.85); }
+.ayah.tp-2 { border-inline-start-color: rgba(168,132,58,0.90); }
+.ayah.tp-3 { border-inline-start-color: rgba(123,31,162,0.85); }
+.ayah.tp-4 { border-inline-start-color: rgba(0,121,107,0.85); }
+.ayah.tp-5 { border-inline-start-color: rgba(194,24,91,0.80); }
+.ayah.tp-6 { border-inline-start-color: rgba(93,64,55,0.80); }
+.ayah.tp-7 { border-inline-start-color: rgba(40,53,147,0.85); }
 .mp-ayah[class*="tp-"] { border-radius: 4px; }
-body.theme-dark .ayah.tp-0, body.theme-dark .mp-ayah.tp-0 { background: rgba(143,208,174,.14); }
-body.theme-dark .ayah.tp-1, body.theme-dark .mp-ayah.tp-1 { background: rgba(144,202,249,.14); }
-body.theme-dark .ayah.tp-2, body.theme-dark .mp-ayah.tp-2 { background: rgba(216,196,138,.16); }
-body.theme-dark .ayah.tp-3, body.theme-dark .mp-ayah.tp-3 { background: rgba(206,147,216,.14); }
-body.theme-dark .ayah.tp-4, body.theme-dark .mp-ayah.tp-4 { background: rgba(128,203,196,.14); }
-body.theme-dark .ayah.tp-5, body.theme-dark .mp-ayah.tp-5 { background: rgba(244,143,177,.13); }
-body.theme-dark .ayah.tp-6, body.theme-dark .mp-ayah.tp-6 { background: rgba(188,170,164,.14); }
-body.theme-dark .ayah.tp-7, body.theme-dark .mp-ayah.tp-7 { background: rgba(159,168,218,.14); }
+body.theme-dark .ayah.tp-0 { background-image: linear-gradient(rgba(143,208,174,.20), rgba(143,208,174,.20)); }
+body.theme-dark .ayah.tp-1 { background-image: linear-gradient(rgba(144,202,249,.20), rgba(144,202,249,.20)); }
+body.theme-dark .ayah.tp-2 { background-image: linear-gradient(rgba(216,196,138,.24), rgba(216,196,138,.24)); }
+body.theme-dark .ayah.tp-3 { background-image: linear-gradient(rgba(206,147,216,.20), rgba(206,147,216,.20)); }
+body.theme-dark .ayah.tp-4 { background-image: linear-gradient(rgba(128,203,196,.20), rgba(128,203,196,.20)); }
+body.theme-dark .ayah.tp-5 { background-image: linear-gradient(rgba(244,143,177,.19), rgba(244,143,177,.19)); }
+body.theme-dark .ayah.tp-6 { background-image: linear-gradient(rgba(188,170,164,.20), rgba(188,170,164,.20)); }
+body.theme-dark .ayah.tp-7 { background-image: linear-gradient(rgba(159,168,218,.20), rgba(159,168,218,.20)); }
 
 /* ===== استغلال ارتفاع الصفحة ===== */
 .mushaf-page .mp-empty { flex: 0 0 auto; min-height: 0; }
@@ -1217,7 +1220,7 @@ body.theme-dark #docView, body.theme-dark #reader, body.theme-dark #docView .top
 
 /* ===== ضبط التباين: صفحة المصحف وشريط التنقل ===== */
 .ayahs { background: transparent !important; box-shadow: none !important; }
-.ayah { background: var(--card) !important; }
+.ayah { background: var(--card); }
 body.theme-light .nav-btn { color: #6E7F72; }
 body.theme-light .nav-btn.active { color: #0B3D2E; }
 body.theme-dark .nav-btn { color: #A9BDB0; }
@@ -1705,7 +1708,7 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796732257";</script>
+<script>window.__BUILD__="1796793083";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2257,13 +2260,38 @@ function topicLegend() {
   }
 }
 
+/* قاعدة الإدغام/الإخفاء/الإقلاب بتحط اللون على الحرف اللي بعده بس،
+   فالحرف الأول (النون الساكنة أو التنوين) بيفضل أسود. هنا بنلوّن الحرفين مع بعض
+   زي مصاحف التجويد المطبوعة، من غير ما نغيّر أي حرف أو تشكيل. */
+const TJ_CARRY = /^(idgham_ghunnah|idgham_wo_ghunnah|idgham_shafawi|idgham_mutajanisayn|idgham_mutaqaribayn|ikhafa|ikhafa_shafawi|iqlab)$/;
+function withCarrier(segs) {
+  const res = [];
+  for (const [rule, text] of segs) {
+    if (rule && TJ_CARRY.test(rule) && res.length && !res[res.length - 1][0]) {
+      const prev = res[res.length - 1];
+      const trail = (prev[1].match(/\s+$/) || [''])[0];
+      let core = prev[1].slice(0, prev[1].length - trail.length);
+      let mark = '';
+      const last = core.slice(-1);
+      if (last === '\u064b' || last === '\u064c' || last === '\u064d') {
+        mark = last; core = core.slice(0, -1);
+      } else if (core.endsWith('\u0646\u0652')) {
+        mark = core.slice(-2); core = core.slice(0, -2);
+      }
+      if (mark) { prev[1] = core; res.push([rule, mark + trail]); }
+    }
+    res.push([rule, text]);
+  }
+  return res;
+}
+
 function renderAyahs() {
   const s = currentSurah();
   const wrap = $('#ayahsWrap');
   const frag = [];
   s.ayahs.forEach((segs, i) => {
     const n = i + 1;
-    const body = segs.map(([rule, text]) => rule ? `<span class="tj-${rule}">${esc(text)}</span>` : esc(text)).join('');
+    const body = withCarrier(segs).map(([rule, text]) => rule ? `<span class="tj-${rule}">${esc(text)}</span>` : esc(text)).join('');
     const tp = topicClassFor(s.n, n);
     frag.push(`<div class="ayah${tp}" id="a${n}" data-n="${n}">
       <p class="ayah-text">${body}<span class="ayah-num">${ar(n)}</span></p>
@@ -4496,7 +4524,16 @@ async function offDownload() {
   offBusy = true; btn.disabled = true; bar.classList.remove('hidden'); fill.style.width = '0%';
   try {
     const man = await (await fetch('offline-manifest.json', { cache: 'reload' })).json();
-    const cache = await caches.open(OFF_CACHE);
+    let cache = await caches.open(OFF_CACHE);
+    const oldManRes = await cache.match(offManURL());
+    const oldV = oldManRes ? ((await oldManRes.json().catch(() => ({}))).v || '') : '';
+    // لو المانيفست اتغيّر: بنشيل الملفات اللي مابقاش ليها لازمة، والباقي بيتحقق من حجمه تحت
+    if (oldV && oldV !== man.v) {
+      const keep = new Set(man.files.map(f => new URL(f.u, location.href).href));
+      for (const k of await cache.keys()) {
+        if (!keep.has(k.url) && !k.url.endsWith('offline-manifest.json')) await cache.delete(k);
+      }
+    }
     const total = man.files.length;
     let done = 0, got = 0, fails = 0, idx = 0;
     const paint = () => {
@@ -4509,8 +4546,12 @@ async function offDownload() {
         const f = man.files[idx++];
         const u = new URL(f.u, location.href).href;
         try {
-          if (await cache.match(u)) { got += f.s || 0; }
+          const hit = await cache.match(u);
+          const len = hit ? hit.headers.get('content-length') : null;
+          // بنتخطى الملف بس لو حجمه هو هو — أي اختلاف في الحجم يعني محتاج يتنزّل تاني
+          if (hit && (!f.s || !len || +len === f.s)) { got += f.s || 0; }
           else {
+            if (hit) await cache.delete(u);
             const res = await fetch(u, { cache: 'reload' });
             if (res && res.ok) { await cache.put(u, res.clone()); got += f.s || 0; }
             else fails++;
