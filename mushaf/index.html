@@ -348,6 +348,13 @@ body.theme-dark .ayah-num { color: #d8c48a; background-image: url("data:image/sv
 .tj-ham_wasl, .tj-laam_shamsiyah { color: var(--tj-muted); }
 /* علامات الحروف الصامتة (زي الصفر المستدير بعد «كانوا») تتلوّن بلون النص نفسه، مش رمادي */
 .tj-slnt { color: inherit; }
+/* علامة الصفر المستدير (U+06DF) فوق الحرف الساكن: الفونت بيرسمها كحرف عريض على السطر
+   بدل ما تكون علامة صغيرة فوق الحرف، فبنصغّرها ونرفعها من غير أي تغيير في النص */
+.qzero { display: inline-block; width: 0; height: 0; position: relative; line-height: 0; }
+.qzero-g { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  transform: scale(.335) translate(.74em, -2.12em); }
+.qzero-w .qzero-g { transform: scale(.335) translate(.05em, -.95em); }
+.qzero-y .qzero-g { transform: scale(.335) translate(.60em, -1.40em); }
 
 body.tajweed-off .ayah-text [class^="tj-"],
 body.tajweed-off .ayah-text [class*=" tj-"] { color: inherit !important; }
@@ -1727,7 +1734,7 @@ body.theme-dark .nav-btn.active { color: #D8B65A; }
 
 <div id="toast" class="toast hidden"></div>
 
-<script>window.__BUILD__="1796880019";</script>
+<script>window.__BUILD__="1796880751";</script>
 <script>
 /* مصحفي — المصحف والترديد */
 'use strict';
@@ -2304,13 +2311,39 @@ function withCarrier(segs) {
   return res;
 }
 
+/* علامة الصفر المستدير بعد الحرف الساكن (ا/و/ي) بنفصلها في span لوحدها عشان
+   نصغّرها ونرفعها فوق الحرف، والنص نفسه ما بيتغيّرش */
+function tjHtml(segs) {
+  let out = '', prev = '';
+  for (const [rule, text] of segs) {
+    let buf = '';
+    const flush = () => {
+      if (!buf) return;
+      out += rule ? `<span class="tj-${rule}">${esc(buf)}</span>` : esc(buf);
+      buf = '';
+    };
+    for (const ch of text) {
+      if (ch === '\u06DF') {
+        flush();
+        const cls = prev === '\u0627' ? 'qzero-a' : prev === '\u0648' ? 'qzero-w' : 'qzero-y';
+        out += `<span class="qzero ${cls}"><span class="qzero-g">\u06DF</span></span>`;
+      } else {
+        buf += ch;
+      }
+      if (ch.trim()) prev = ch;
+    }
+    flush();
+  }
+  return out;
+}
+
 function renderAyahs() {
   const s = currentSurah();
   const wrap = $('#ayahsWrap');
   const frag = [];
   s.ayahs.forEach((segs, i) => {
     const n = i + 1;
-    const body = withCarrier(segs).map(([rule, text]) => rule ? `<span class="tj-${rule}">${esc(text)}</span>` : esc(text)).join('');
+    const body = tjHtml(withCarrier(segs));
     const tp = topicClassFor(s.n, n);
     frag.push(`<div class="ayah${tp}" id="a${n}" data-n="${n}">
       <p class="ayah-text">${body}<span class="ayah-num">${ar(n)}</span></p>
@@ -3404,7 +3437,7 @@ function wordsOf(s, a) {
 
 function wordHtml(s, a, wi) {
   const w = wordsOf(s, a)[wi] || [];
-  return w.map(x => x[0] ? '<span class="tj-' + x[0] + '">' + esc(x[1]) + '</span>' : esc(x[1])).join('');
+  return tjHtml(w);
 }
 
 function firstAyahOfPage(p) {
